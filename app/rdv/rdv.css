@@ -21,6 +21,15 @@
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--rdv-bg);
+  /* Motif diagonal discret rappelant les stries d'un salon */
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 52px,
+      rgba(201,168,76,0.022) 52px,
+      rgba(201,168,76,0.022) 54px
+    );
   color: var(--rdv-text);
   font-family: var(--rdv-sans, 'Poppins', sans-serif);
   display: flex;
@@ -460,22 +469,28 @@
   gap: .75rem;
 }
 .rdv-cat-card {
-  background: #18130E;
+  background: #0D1A2C;
   border: 1.5px solid rgba(201,168,76,.18);
   border-radius: 14px;
   cursor: pointer;
-  transition: border-color .2s, background .2s, box-shadow .2s;
+  transition: border-color .2s, background .2s, box-shadow .2s, transform .2s;
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 0 .5rem .9rem;
   overflow: hidden;
 }
-.rdv-cat-card.sel,
 .rdv-cat-card:hover {
+  border-color: rgba(201,168,76,.55);
+  background: #132236;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,.18);
+}
+.rdv-cat-card.sel {
   border-color: var(--rdv-yellow);
-  background: #1F1A10;
-  box-shadow: 0 0 0 1px var(--rdv-yellow), 0 8px 28px rgba(201,168,76,.12);
+  background: #162d4a;
+  box-shadow: 0 0 0 2px var(--rdv-yellow), 0 8px 32px rgba(201,168,76,.22);
+  transform: translateY(-2px);
 }
 .rdv-cat-img {
   width: 100%;
@@ -1367,6 +1382,102 @@
     margin-left: auto;
     margin-right: auto;
   }
+}
+
+/* ── ÉTAPE LONGUEUR (step 4) ── */
+.rdv-lon-grid {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  margin-top: .85rem;
+}
+.rdv-lon-btn {
+  width: 100%;
+  padding: 1rem 1.3rem;
+  border: 1.5px solid rgba(0,0,0,.09);
+  border-radius: 12px;
+  background: var(--rdv-bg2);
+  color: var(--rdv-text);
+  font-family: var(--rdv-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: border-color .15s, background .15s, box-shadow .15s, transform .15s;
+}
+.rdv-lon-btn::after {
+  content: '';
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0,0,0,.14);
+  flex-shrink: 0;
+  transition: all .15s;
+}
+.rdv-lon-btn:hover {
+  border-color: rgba(201,168,76,.5);
+  background: var(--rdv-hover);
+  transform: translateX(3px);
+}
+.rdv-lon-btn.sel {
+  border-color: var(--rdv-yellow);
+  background: rgba(201,168,76,.08);
+  box-shadow: inset 0 0 0 1px var(--rdv-yellow);
+  color: #7a5f1b;
+  transform: translateX(3px);
+}
+.rdv-lon-btn.sel::after {
+  background: var(--rdv-yellow);
+  border-color: var(--rdv-yellow);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5.5l2.5 2.5 3.5-5' stroke='white' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 12px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* ── ÉTAPE NATURE (step 5) ── */
+.rdv-nat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .55rem;
+  margin-top: .85rem;
+}
+.rdv-nat-btn {
+  padding: .9rem .5rem;
+  border: 1.5px solid rgba(0,0,0,.09);
+  border-radius: 12px;
+  background: var(--rdv-bg2);
+  color: var(--rdv-text);
+  font-family: var(--rdv-sans);
+  font-size: .84rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  min-height: 54px;
+  line-height: 1.25;
+  transition: border-color .15s, background .15s, box-shadow .15s, transform .15s;
+}
+.rdv-nat-btn:hover {
+  border-color: rgba(201,168,76,.5);
+  background: var(--rdv-hover);
+  transform: translateY(-2px);
+}
+.rdv-nat-btn.sel {
+  border-color: var(--rdv-yellow);
+  background: rgba(201,168,76,.08);
+  box-shadow: inset 0 0 0 1px var(--rdv-yellow);
+  color: #7a5f1b;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 430px) {
+  .rdv-lon-btn { font-size: .92rem; padding: .88rem 1rem; }
+  .rdv-nat-btn { font-size: .78rem; padding: .78rem .3rem; min-height: 48px; }
+}
+@media (max-width: 360px) {
+  .rdv-nat-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* Positionnement final sous la navigation globale. */

@@ -127,9 +127,9 @@ export default function RdvMultiForm() {
 
   const svc = useMemo(() => cat ? SVCS[cat].find(s => s.id === svcId) ?? null : null, [cat, svcId])
 
-  /* steps: 1=cat 2=svc 3=deg(if needed) 4=hair 5=opts 6=recap 7=cal 8=coords 9=confirm */
+  /* steps: 1=cat 2=svc 3=deg(if needed) 4=longueur 5=nature 6=état 7=opts 8=recap 9=cal 10=coords 11=confirm */
   const hasDegStep = svc?.hasSub === true
-  const totalDisplaySteps = hasDegStep ? 8 : 7
+  const totalDisplaySteps = hasDegStep ? 10 : 9
 
   function displayStep(s: number) {
     if (!hasDegStep && s >= 3) return s - 1
@@ -150,7 +150,6 @@ export default function RdvMultiForm() {
   const totalPrice = basePrice + extraPrice + detangleExtra
   const totalDur = baseDur + extraDur + (etats.includes('ademeler') ? 5 : 0)
   const objectiveRequired = ['mi-longs', 'longs', 'tres-longs'].includes(lon)
-  const hairComplete = Boolean(lon && nature && etats.length > 0 && (!objectiveRequired || obj))
 
   function toggleOpt(id: string) {
     setOpts(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
@@ -167,7 +166,7 @@ export default function RdvMultiForm() {
       const saved = sessionStorage.getItem('rdv_form')
       if (saved) {
         const s = JSON.parse(saved)
-        if (s.step && s.step < 9) {
+        if (s.step && s.step < 11) {
           if (s.cat) setCat(s.cat)
           if (s.svcId) setSvcId(s.svcId)
           if (s.degId) setDegId(s.degId)
@@ -210,7 +209,7 @@ export default function RdvMultiForm() {
 
   /* ── Persist form state to sessionStorage ── */
   useEffect(() => {
-    if (step === 9) { sessionStorage.removeItem('rdv_form'); return }
+    if (step === 11) { sessionStorage.removeItem('rdv_form'); return }
     try {
       sessionStorage.setItem('rdv_form', JSON.stringify({ step, cat, svcId, degId, opts, lon, obj, nature, etats, message, date, slot, nom, tel, email, rememberContact, calY, calM }))
     } catch {}
@@ -328,7 +327,7 @@ export default function RdvMultiForm() {
       })
       if (res.status === 409) {
         setSlot(null)
-        setStep(7)
+        setStep(9)
         return
       }
       if (!res.ok) throw new Error()
@@ -342,7 +341,7 @@ export default function RdvMultiForm() {
         }
       } catch {}
       setEmailError(json.emailSent === false)
-      setStep(9)
+      setStep(11)
     } catch {
       setSubmitError(true)
     } finally {
@@ -401,13 +400,15 @@ export default function RdvMultiForm() {
   const filteredOpts = cat ? OPTS.filter(o => o.cats.includes(cat)) : []
   const calDays = buildCalDays()
 
-  const progPct = step >= 9 ? 100 : Math.round((displayStep(step) / totalDisplaySteps) * 100)
+  const progPct = step >= 11 ? 100 : Math.round((displayStep(step) / totalDisplaySteps) * 100)
   const stepLabel = [
     '',
     'Votre profil',
     'Votre prestation',
     'Votre coupe',
-    'Vos cheveux',
+    'Longueur des cheveux',
+    'Nature des cheveux',
+    'État des cheveux',
     'Vos options',
     'Votre récapitulatif',
     'Votre créneau',
@@ -419,7 +420,7 @@ export default function RdvMultiForm() {
       <header className="rdv-booking-header">
         <div className="rdv-top">
           <div className="rdv-top-side rdv-top-side-start">
-            {step > 1 && step < 9 && (
+            {step > 1 && step < 11 && (
               <button className="rdv-back-btn" onClick={goBack} aria-label="Revenir à l'étape précédente">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M19 12H5M12 19l-7-7 7-7" />
@@ -433,7 +434,7 @@ export default function RdvMultiForm() {
             <small>Rendez-vous</small>
           </Link>
           <div className="rdv-top-side rdv-top-side-end">
-            {step < 9 && (
+            {step < 11 && (
               <Link href="/" className="rdv-quit-btn">
                 <span>Quitter</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
@@ -444,7 +445,7 @@ export default function RdvMultiForm() {
           </div>
         </div>
 
-        {step < 9 && (
+        {step < 11 && (
           <StepIndicator
             current={displayStep(step)}
             total={totalDisplaySteps}
@@ -631,25 +632,25 @@ export default function RdvMultiForm() {
         </>
       )}
 
-      {/* ── STEP 4 : CHEVEUX ── */}
+      {/* ── STEP 4 : LONGUEUR ── */}
       {step === 4 && (
         <>
-          <div className="rdv-main-wide">
+          <div className="rdv-main">
             <div className="rdv-card">
-              <div className="rdv-card-title">Parlons de vos cheveux</div>
-              <div className="rdv-card-sub">Ces quelques précisions nous permettent de prévoir le bon temps et de vous conseiller au mieux.</div>
-
-              <div className="rdv-hair-group">
-                <div className="rdv-sec-lbl">Quelle est votre longueur actuelle ?</div>
-                <div className="rdv-hair-grid rdv-hair-grid-5">
-                  {LENGTHS.map(item => (
-                    <button key={item.id} type="button" className={`rdv-hair-choice${lon === item.id ? ' sel' : ''}`} onClick={() => { const next = lon === item.id ? '' : item.id; setLon(next); if (!['mi-longs', 'longs', 'tres-longs'].includes(next)) setObj('') }}>
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
+              <div className="rdv-card-title">Longueur actuelle</div>
+              <div className="rdv-card-sub">Quelle est la longueur de vos cheveux aujourd&apos;hui ?</div>
+              <div className="rdv-lon-grid">
+                {LENGTHS.map(item => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`rdv-lon-btn${lon === item.id ? ' sel' : ''}`}
+                    onClick={() => { const next = lon === item.id ? '' : item.id; setLon(next); if (!['mi-longs', 'longs', 'tres-longs'].includes(next)) setObj('') }}
+                  >
+                    {item.label}
+                  </button>
+                ))}
               </div>
-
               {objectiveRequired && (
                 <div className="rdv-hair-group">
                   <div className="rdv-sec-lbl">Quel est votre objectif ?</div>
@@ -662,57 +663,100 @@ export default function RdvMultiForm() {
                   </div>
                 </div>
               )}
-
-              <div className="rdv-hair-group">
-                <div className="rdv-sec-lbl">Quelle est la nature de vos cheveux ?</div>
-                <div className="rdv-hair-grid rdv-hair-grid-3">
-                  {NATURES.map(item => (
-                    <button key={item.id} type="button" className={`rdv-hair-choice${nature === item.id ? ' sel' : ''}`} onClick={() => setNature(nature === item.id ? '' : item.id)}>
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="rdv-hair-group">
-                <div className="rdv-sec-lbl">Dans quel état sont-ils aujourd&apos;hui ?</div>
-                <div className="rdv-hair-grid rdv-hair-grid-3 rdv-hair-grid-state">
-                  {HAIR_STATES.map(item => (
-                    <button key={item.id} type="button" className={`rdv-hair-choice rdv-hair-multi${etats.includes(item.id) ? ' sel' : ''}`} onClick={() => toggleHairState(item.id)}>
-                      <span className="rdv-hair-check" aria-hidden="true">{etats.includes(item.id) ? '✓' : ''}</span>
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {['ondules', 'boucles', 'frises'].includes(nature) && (
-                <div className="rdv-hair-tip">
-                  <strong>Conseil boucles</strong>
-                  Pour un résultat optimal, le forfait Curly / Boucles permet de travailler la forme, le soin et la définition.
-                </div>
-              )}
             </div>
           </div>
-          <div className="rdv-sticky rdv-sticky-wide">
+          <div className="rdv-sticky">
             <div className="rdv-sticky-in">
-              {etats.includes('ademeler') && (
-                <div className="rdv-price-bar">
-                  <div><div className="rdv-pb-lbl">Supplément démêlage</div><div className="rdv-pb-tot">+5 € minimum</div></div>
-                  <div className="rdv-pb-dur">+5 min</div>
-                </div>
-              )}
               <div className="rdv-nav-btns">
                 <button className="rdv-btn-back" onClick={goBack}>← Retour</button>
-                <button className="rdv-btn-next" onClick={() => setStep(5)}>Continuer →</button>
+                <button
+                  className="rdv-btn-next"
+                  disabled={!lon || (objectiveRequired && !obj)}
+                  onClick={() => setStep(5)}
+                >
+                  Continuer →
+                </button>
               </div>
             </div>
           </div>
         </>
       )}
 
-      {/* ── STEP 5 : OPTIONS ── */}
+      {/* ── STEP 5 : NATURE DES CHEVEUX ── */}
       {step === 5 && (
+        <>
+          <div className="rdv-main">
+            <div className="rdv-card">
+              <div className="rdv-card-title">Nature des cheveux</div>
+              <div className="rdv-card-sub">Quel type de cheveux avez-vous ?</div>
+              <div className="rdv-nat-grid">
+                {NATURES.map(item => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`rdv-nat-btn${nature === item.id ? ' sel' : ''}`}
+                    onClick={() => setNature(nature === item.id ? '' : item.id)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              {['ondules', 'boucles', 'frises'].includes(nature) && (
+                <div className="rdv-hair-tip" style={{ marginTop: '1rem' }}>
+                  <strong>Conseil boucles</strong>
+                  Pour un résultat optimal, le forfait Curly / Boucles permet de travailler la forme, le soin et la définition.
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="rdv-sticky">
+            <div className="rdv-sticky-in">
+              <div className="rdv-nav-btns">
+                <button className="rdv-btn-back" onClick={goBack}>← Retour</button>
+                <button className="rdv-btn-next" disabled={!nature} onClick={() => setStep(6)}>
+                  Continuer →
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* ── STEP 6 : ÉTAT DES CHEVEUX ── */}
+      {step === 6 && (
+        <>
+          <div className="rdv-main">
+            <div className="rdv-card">
+              <div className="rdv-card-title">État des cheveux</div>
+              <div className="rdv-card-sub">Dans quel état sont-ils aujourd&apos;hui ? (Plusieurs choix possibles)</div>
+              <div className="rdv-hair-grid rdv-hair-grid-3 rdv-hair-grid-state" style={{ marginTop: '.75rem' }}>
+                {HAIR_STATES.map(item => (
+                  <button key={item.id} type="button" className={`rdv-hair-choice rdv-hair-multi${etats.includes(item.id) ? ' sel' : ''}`} onClick={() => toggleHairState(item.id)}>
+                    <span className="rdv-hair-check" aria-hidden="true">{etats.includes(item.id) ? '✓' : ''}</span>
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              {etats.includes('ademeler') && (
+                <div className="rdv-info-box" style={{ marginTop: '.75rem' }}>Supplément démêlage : +5 € minimum / +5 min</div>
+              )}
+            </div>
+          </div>
+          <div className="rdv-sticky">
+            <div className="rdv-sticky-in">
+              <div className="rdv-nav-btns">
+                <button className="rdv-btn-back" onClick={goBack}>← Retour</button>
+                <button className="rdv-btn-next" disabled={etats.length === 0} onClick={() => setStep(7)}>
+                  Continuer →
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* ── STEP 7 : OPTIONS ── */}
+      {step === 7 && (
         <>
           <div className="rdv-main-wide">
             <div className="rdv-card">
@@ -758,7 +802,7 @@ export default function RdvMultiForm() {
               </div>
               <div className="rdv-nav-btns">
                 <button className="rdv-btn-back" onClick={goBack}>← Retour</button>
-                <button className="rdv-btn-next" onClick={() => setStep(6)}>
+                <button className="rdv-btn-next" onClick={() => setStep(8)}>
                   Récapitulatif →
                 </button>
               </div>
@@ -767,8 +811,8 @@ export default function RdvMultiForm() {
         </>
       )}
 
-      {/* ── STEP 6 : RÉCAP ── */}
-      {step === 6 && (
+      {/* ── STEP 8 : RÉCAP ── */}
+      {step === 8 && (
         <>
           <div className="rdv-main">
             <div className="rdv-card">
@@ -827,7 +871,7 @@ export default function RdvMultiForm() {
             <div className="rdv-sticky-in">
               <div className="rdv-nav-btns">
                 <button className="rdv-btn-back" onClick={goBack}>← Modifier</button>
-                <button className="rdv-btn-next" onClick={() => setStep(7)}>
+                <button className="rdv-btn-next" onClick={() => setStep(9)}>
                   Choisir un créneau →
                 </button>
               </div>
@@ -836,8 +880,8 @@ export default function RdvMultiForm() {
         </>
       )}
 
-      {/* ── STEP 7 : CALENDRIER ── */}
-      {step === 7 && (
+      {/* ── STEP 9 : CALENDRIER ── */}
+      {step === 9 && (
         <>
           <div className="rdv-main">
             <div className="rdv-card">
@@ -913,7 +957,7 @@ export default function RdvMultiForm() {
             <div className="rdv-sticky-in">
               <div className="rdv-nav-btns">
                 <button className="rdv-btn-back" onClick={goBack}>← Retour</button>
-                <button className="rdv-btn-next" disabled={!date || !slot} onClick={() => setStep(8)}>
+                <button className="rdv-btn-next" disabled={!date || !slot} onClick={() => setStep(10)}>
                   Confirmer ce créneau →
                 </button>
               </div>
@@ -922,8 +966,8 @@ export default function RdvMultiForm() {
         </>
       )}
 
-      {/* ── STEP 8 : COORDONNÉES ── */}
-      {step === 8 && (
+      {/* ── STEP 10 : COORDONNÉES ── */}
+      {step === 10 && (
         <>
           <div className="rdv-main">
             <div className="rdv-card">
@@ -1064,8 +1108,8 @@ export default function RdvMultiForm() {
         </>
       )}
 
-      {/* ── STEP 9 : CONFIRMATION ── */}
-      {step === 9 && (
+      {/* ── STEP 11 : CONFIRMATION ── */}
+      {step === 11 && (
         <div className="rdv-main" style={{ paddingBottom: '2rem' }}>
           <div className="rdv-card" style={{ textAlign: 'center', padding: '2rem 1.4rem' }}>
             <div className="rdv-conf-icon">✓</div>
