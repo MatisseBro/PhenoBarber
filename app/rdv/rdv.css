@@ -23,6 +23,7 @@
   background: var(--rdv-bg);
   /* Motif diagonal discret rappelant les stries d'un salon */
   background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 50' fill='none' opacity='0.035'%3E%3Crect x='4' y='4' width='172' height='22' rx='6' stroke='%23C9A84C' stroke-width='5'/%3E%3Cline x1='22' y1='26' x2='22' y2='46' stroke='%23C9A84C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='42' y1='26' x2='42' y2='46' stroke='%23C9A84C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='62' y1='26' x2='62' y2='46' stroke='%23C9A84C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='82' y1='26' x2='82' y2='46' stroke='%23C9A84C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='102' y1='26' x2='102' y2='46' stroke='%23C9A84C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='122' y1='26' x2='122' y2='46' stroke='%23C9A84C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='142' y1='26' x2='142' y2='46' stroke='%23C9A84C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='162' y1='26' x2='162' y2='46' stroke='%23C9A84C' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") right 2% top 8% / 160px auto no-repeat,
     repeating-linear-gradient(
       -45deg,
       transparent,

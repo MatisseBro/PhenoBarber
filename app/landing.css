@@ -102,6 +102,41 @@
   from { opacity: 0; transform: scale(.88); }
   to   { opacity: 1; transform: scale(1); }
 }
+@keyframes lp-float {
+  0%, 100% { translate: 0 0; }
+  50%       { translate: 0 -18px; }
+}
+@keyframes lp-num-pulse {
+  0%, 100% { opacity: .65; }
+  50%       { opacity: 1; }
+}
+/* Éléments décoratifs flottants coiffure */
+.lp-deco-hero-scissors {
+  position: absolute;
+  left: 2%;
+  top: 18%;
+  opacity: .055;
+  transform: rotate(-18deg);
+  animation: lp-float 10s ease-in-out 1.5s infinite;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.lp-deco-svc-comb {
+  position: absolute;
+  right: 3%;
+  bottom: 12%;
+  opacity: .07;
+  transform: rotate(12deg);
+  animation: lp-float 12s ease-in-out 0.5s infinite;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+@media (max-width: 600px) {
+  .lp-deco-hero-scissors { width: 80px; top: 12%; }
+  .lp-deco-svc-comb { width: 110px; }
+}
 
 .lp-hero {
   min-height: 100vh; min-height: 100dvh;
@@ -110,7 +145,7 @@
   text-align: center; padding: 5rem 1.5rem 1.5rem;
   position: relative; isolation: isolate; overflow: hidden;
   /* Ciseaux de coiffeur en watermark discret */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 190' fill='none' opacity='0.07'%3E%3Ccircle cx='36' cy='152' r='28' stroke='%23FEE86C' stroke-width='7'/%3E%3Ccircle cx='92' cy='152' r='28' stroke='%23FEE86C' stroke-width='7'/%3E%3Cline x1='53' y1='131' x2='148' y2='36' stroke='%23FEE86C' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='75' y1='131' x2='148' y2='36' stroke='%23FEE86C' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='148' cy='36' r='9' fill='%23FEE86C'/%3E%3C/svg%3E"),
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 145' fill='none' opacity='0.07'%3E%3Ccircle cx='25' cy='122' r='18' stroke='%23FEE86C' stroke-width='5'/%3E%3Ccircle cx='75' cy='122' r='18' stroke='%23FEE86C' stroke-width='5'/%3E%3Cline x1='25' y1='104' x2='85' y2='12' stroke='%23FEE86C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='75' y1='104' x2='15' y2='12' stroke='%23FEE86C' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='66' r='6' fill='%23FEE86C'/%3E%3C/svg%3E"),
                     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 50' fill='none' opacity='0.055'%3E%3Crect x='4' y='4' width='172' height='22' rx='6' stroke='%23FEE86C' stroke-width='5'/%3E%3Cline x1='22' y1='26' x2='22' y2='46' stroke='%23FEE86C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='42' y1='26' x2='42' y2='46' stroke='%23FEE86C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='62' y1='26' x2='62' y2='46' stroke='%23FEE86C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='82' y1='26' x2='82' y2='46' stroke='%23FEE86C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='102' y1='26' x2='102' y2='46' stroke='%23FEE86C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='122' y1='26' x2='122' y2='46' stroke='%23FEE86C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='142' y1='26' x2='142' y2='46' stroke='%23FEE86C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='162' y1='26' x2='162' y2='46' stroke='%23FEE86C' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat, no-repeat;
   background-position: right 4% bottom 8%, left 3% top 20%;
@@ -285,7 +320,7 @@
 .lp-svc-card:hover::after { width: 100%; }
 .lp-svc-card:hover .lp-svc-title { color: var(--lp-gold); }
 
-.lp-svc-num   { font-size: .62rem; letter-spacing: .2em; color: var(--lp-gold); opacity: .65; text-transform: uppercase; font-weight: 700; margin-bottom: .5rem; }
+.lp-svc-num   { font-size: .62rem; letter-spacing: .2em; color: var(--lp-gold); opacity: .65; text-transform: uppercase; font-weight: 700; margin-bottom: .5rem; animation: lp-num-pulse 5s ease-in-out infinite; }
 .lp-svc-title { font-family: var(--lp-display); font-size: 1.35rem; font-weight: 600; letter-spacing: -.015em; color: var(--lp-text); margin-bottom: .4rem; transition: color .22s; }
 .lp-svc-sep   { width: 30px; height: 1px; background: rgba(254,232,108,.3); margin: .6rem 0; }
 .lp-svc-price { font-size: .85rem; color: var(--lp-gold); font-weight: 700; margin-bottom: .6rem; }
@@ -592,6 +627,9 @@ a.lp-contact-detail-val { text-decoration: none; }
 .lp-services {
   max-width: none !important;
   width: 100%;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   background:
     radial-gradient(circle at 50% 0, rgba(216, 181, 90, .09), transparent 48%),
     #f4efe6;
@@ -609,10 +647,45 @@ a.lp-contact-detail-val { text-decoration: none; }
 .lp-why {
   max-width: none !important;
   width: 100%;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   background:
     linear-gradient(135deg, rgba(216, 181, 90, .06), transparent 45%),
     #122642;
   border-color: rgba(216, 181, 90, .18);
+}
+/* Tondeuse flottante — why section */
+.lp-why::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  right: 2%;
+  top: 8%;
+  width: 180px;
+  height: 90px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60' fill='none' opacity='0.07'%3E%3Crect x='10' y='15' width='80' height='30' rx='12' stroke='%23FEE86C' stroke-width='4'/%3E%3Cline x1='90' y1='22' x2='110' y2='22' stroke='%23FEE86C' stroke-width='4'/%3E%3Cline x1='90' y1='30' x2='112' y2='30' stroke='%23FEE86C' stroke-width='4'/%3E%3Cline x1='90' y1='38' x2='110' y2='38' stroke='%23FEE86C' stroke-width='4'/%3E%3Ccircle cx='30' cy='30' r='6' stroke='%23FEE86C' stroke-width='3'/%3E%3Cline x1='50' y1='20' x2='50' y2='40' stroke='%23FEE86C' stroke-width='2' stroke-dasharray='4,3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  transform: rotate(5deg);
+  animation: lp-float 11s ease-in-out 2s infinite;
+  z-index: 0;
+}
+/* Ciseaux flottants — why section bas-gauche */
+.lp-why::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  left: 2%;
+  bottom: 8%;
+  width: 80px;
+  height: 116px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 145' fill='none' opacity='0.065'%3E%3Ccircle cx='25' cy='122' r='18' stroke='%23FEE86C' stroke-width='5'/%3E%3Ccircle cx='75' cy='122' r='18' stroke='%23FEE86C' stroke-width='5'/%3E%3Cline x1='25' y1='104' x2='85' y2='12' stroke='%23FEE86C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='75' y1='104' x2='15' y2='12' stroke='%23FEE86C' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='66' r='6' fill='%23FEE86C'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  transform: rotate(20deg);
+  animation: lp-float 13s ease-in-out 0s infinite;
+  z-index: 0;
 }
 .lp-why .lp-eyebrow { color: #d8b55a; }
 .lp-why .lp-h2 { color: #f7f0e4; }
@@ -675,7 +748,44 @@ a.lp-contact-detail-val { text-decoration: none; }
   box-shadow: 0 12px 32px rgba(48, 37, 25, .12);
 }
 
-.lp-contact-section { background: #eee5d7; }
+.lp-contact-section {
+  background: #eee5d7;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Peigne en watermark contact */
+.lp-contact-section::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  right: 1%;
+  top: 6%;
+  width: 170px;
+  height: 47px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 50' fill='none' opacity='0.055'%3E%3Crect x='4' y='4' width='172' height='22' rx='6' stroke='%23C9A84C' stroke-width='5'/%3E%3Cline x1='22' y1='26' x2='22' y2='46' stroke='%23C9A84C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='42' y1='26' x2='42' y2='46' stroke='%23C9A84C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='62' y1='26' x2='62' y2='46' stroke='%23C9A84C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='82' y1='26' x2='82' y2='46' stroke='%23C9A84C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='102' y1='26' x2='102' y2='46' stroke='%23C9A84C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='122' y1='26' x2='122' y2='46' stroke='%23C9A84C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='142' y1='26' x2='142' y2='46' stroke='%23C9A84C' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='162' y1='26' x2='162' y2='46' stroke='%23C9A84C' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  transform: rotate(-8deg);
+  animation: lp-float 14s ease-in-out 1s infinite;
+  z-index: 0;
+}
+/* Tondeuse en watermark contact */
+.lp-contact-section::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  left: 1%;
+  bottom: 10%;
+  width: 150px;
+  height: 75px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60' fill='none' opacity='0.045'%3E%3Crect x='10' y='15' width='80' height='30' rx='12' stroke='%23C9A84C' stroke-width='4'/%3E%3Cline x1='90' y1='22' x2='110' y2='22' stroke='%23C9A84C' stroke-width='4'/%3E%3Cline x1='90' y1='30' x2='112' y2='30' stroke='%23C9A84C' stroke-width='4'/%3E%3Cline x1='90' y1='38' x2='110' y2='38' stroke='%23C9A84C' stroke-width='4'/%3E%3Ccircle cx='30' cy='30' r='6' stroke='%23C9A84C' stroke-width='3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  transform: rotate(-15deg);
+  animation: lp-float 9s ease-in-out 3s infinite;
+  z-index: 0;
+}
 .lp-contact-section .lp-contact-detail-val,
 .lp-contact-section .lp-form-subtitle { color: #40382f; }
 .lp-contact-section .lp-contact-details,

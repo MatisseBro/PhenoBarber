@@ -94,6 +94,15 @@ export default function LandingPage() {
 
       {/* ── HERO ── */}
       <section className="lp-hero">
+        <span className="lp-deco-hero-scissors" aria-hidden="true">
+          <svg viewBox="0 0 100 145" fill="none" width="130" height="189">
+            <circle cx="25" cy="122" r="18" stroke="#FEE86C" strokeWidth="5"/>
+            <circle cx="75" cy="122" r="18" stroke="#FEE86C" strokeWidth="5"/>
+            <line x1="25" y1="104" x2="85" y2="12" stroke="#FEE86C" strokeWidth="5" strokeLinecap="round"/>
+            <line x1="75" y1="104" x2="15" y2="12" stroke="#FEE86C" strokeWidth="5" strokeLinecap="round"/>
+            <circle cx="50" cy="66" r="6" fill="#FEE86C"/>
+          </svg>
+        </span>
         <Image
           src="/logo-pheno.png"
           alt="PHENO&CO Barbershop"
@@ -126,6 +135,19 @@ export default function LandingPage() {
 
       {/* ── SERVICES ── */}
       <section className="lp-services lp-section lp-section-center lp-section-light" id="services">
+        <span className="lp-deco-svc-comb" aria-hidden="true">
+          <svg viewBox="0 0 180 50" fill="none" width="160" height="44">
+            <rect x="4" y="4" width="172" height="22" rx="6" stroke="#C9A84C" strokeWidth="5"/>
+            <line x1="22" y1="26" x2="22" y2="46" stroke="#C9A84C" strokeWidth="5" strokeLinecap="round"/>
+            <line x1="42" y1="26" x2="42" y2="46" stroke="#C9A84C" strokeWidth="5" strokeLinecap="round"/>
+            <line x1="62" y1="26" x2="62" y2="46" stroke="#C9A84C" strokeWidth="5" strokeLinecap="round"/>
+            <line x1="82" y1="26" x2="82" y2="46" stroke="#C9A84C" strokeWidth="5" strokeLinecap="round"/>
+            <line x1="102" y1="26" x2="102" y2="46" stroke="#C9A84C" strokeWidth="5" strokeLinecap="round"/>
+            <line x1="122" y1="26" x2="122" y2="46" stroke="#C9A84C" strokeWidth="5" strokeLinecap="round"/>
+            <line x1="142" y1="26" x2="142" y2="46" stroke="#C9A84C" strokeWidth="5" strokeLinecap="round"/>
+            <line x1="162" y1="26" x2="162" y2="46" stroke="#C9A84C" strokeWidth="5" strokeLinecap="round"/>
+          </svg>
+        </span>
         <p className="lp-eyebrow" data-reveal>Nos prestations</p>
         <h2 className="lp-h2" data-reveal data-delay="1">Ce qu&apos;on fait,<br />on le fait bien</h2>
         <div className="lp-section-div" data-reveal data-delay="2" />
