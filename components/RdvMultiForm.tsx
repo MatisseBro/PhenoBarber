@@ -890,7 +890,7 @@ export default function RdvMultiForm() {
                     {activeSlots.map(s => {
                       const manuallyBlocked = manualBlocks.some(b => b.date === date && b.slot === s)
                       const tooSoon = isSlotTooSoon(s)
-                      const booked = !slotAvailabilityLoaded || manuallyBlocked || isSlotBooked(s) || tooSoon
+                      const booked = manuallyBlocked || (slotAvailabilityLoaded && (isSlotBooked(s) || tooSoon))
                       return (
                         <button
                           key={s}
@@ -898,7 +898,7 @@ export default function RdvMultiForm() {
                           disabled={booked}
                           onClick={() => !booked && setSlot(s)}
                         >
-                          {booked ? <span style={{ fontSize: '.7rem', opacity: .6 }}>{!slotAvailabilityLoaded ? 'Indisponible' : tooSoon ? 'Délai dépassé' : 'Complet'}</span> : s}
+                          {booked ? <span style={{ fontSize: '.7rem', opacity: .6 }}>{tooSoon ? 'Délai dépassé' : 'Complet'}</span> : s}
                         </button>
                       )
                     })}
