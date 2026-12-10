@@ -21,7 +21,7 @@ export async function GET(req: Request) {
     .eq('date', date)
     .neq('status', 'cancelled')
 
-  if (error) return NextResponse.json({ bookings: [] })
+  if (error) return NextResponse.json({ bookings: [], minimumBookingDateTime: minimumBookingDateTime(), minLeadMinutes: getBookingMinLeadMinutes() })
 
   return NextResponse.json({
     bookings: (data ?? []).map(r => ({

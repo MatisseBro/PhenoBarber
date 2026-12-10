@@ -703,7 +703,7 @@ export default function RdvMultiForm() {
               )}
               <div className="rdv-nav-btns">
                 <button className="rdv-btn-back" onClick={goBack}>← Retour</button>
-                <button className="rdv-btn-next" disabled={!hairComplete} onClick={() => setStep(5)}>Continuer →</button>
+                <button className="rdv-btn-next" onClick={() => setStep(5)}>Continuer →</button>
               </div>
             </div>
           </div>
