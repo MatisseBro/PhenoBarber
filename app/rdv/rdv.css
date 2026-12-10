@@ -460,24 +460,38 @@
   gap: .75rem;
 }
 .rdv-cat-card {
-  background: var(--rdv-bg1);
+  background: #FAFAF8;
   border: 1.5px solid rgba(0,0,0,.08);
   border-radius: 14px;
   cursor: pointer;
-  transition: border-color .2s, background .2s, box-shadow .2s;
+  position: relative;
+  transition: border-color .2s, box-shadow .2s;
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 0 .5rem 1.2rem;
   overflow: hidden;
 }
+/* Zone sombre derrière les illustrations */
+.rdv-cat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: clamp(107px, 29vw, 196px);
+  background: #191410;
+  border-radius: 12px 12px 0 0;
+  z-index: 0;
+}
 .rdv-cat-card.sel,
 .rdv-cat-card:hover {
   border-color: var(--rdv-yellow);
-  background: #FFFDF7;
   box-shadow: 0 0 0 1px var(--rdv-yellow), 0 8px 28px rgba(201,168,76,.1);
 }
+.rdv-cat-card.sel::before,
+.rdv-cat-card:hover::before { background: #231F17; }
 .rdv-cat-img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 190px;
   object-fit: contain;
@@ -487,11 +501,15 @@
   margin-bottom: .6rem;
 }
 .rdv-cat-div {
+  position: relative;
+  z-index: 1;
   width: 20px; height: 1px;
   background: rgba(201,168,76,.4);
   margin: 0 auto .4rem;
 }
 .rdv-cat-name {
+  position: relative;
+  z-index: 1;
   font-family: var(--rdv-sans);
   font-size: 1rem;
   font-weight: 700;
@@ -500,6 +518,8 @@
   letter-spacing: .02em;
 }
 .rdv-cat-desc {
+  position: relative;
+  z-index: 1;
   font-size: .72rem;
   color: var(--rdv-faint);
   text-align: center;
@@ -990,6 +1010,7 @@
 }
 
 @media (min-width: 480px) {
+  .rdv-cat-card::before { height: 204px; }
   .rdv-cat-img { height: 200px; }
   .rdv-cat-grid { gap: 1rem; }
 }
@@ -1169,6 +1190,7 @@
 
 .rdv-cat-grid { gap: .5rem; }
 .rdv-cat-card { padding: 0 .3rem .72rem; border-radius: 12px; }
+.rdv-cat-card::before { height: clamp(107px, 29vw, 152px); border-radius: 10px 10px 0 0; }
 .rdv-cat-img {
   width: 100%;
   height: clamp(105px, 28vw, 148px);
@@ -1334,6 +1356,7 @@
   .rdv-cbtn-svc,
   .rdv-cbtn-deg,
   .rdv-opt-grid-row { min-height: 50px; padding: .45rem .55rem; }
+  .rdv-cat-card::before { height: clamp(98px, 28vw, 122px); }
   .rdv-cat-img { height: clamp(96px, 27vw, 118px); }
   .rdv-cat-card { padding-inline: .18rem; }
   .rdv-cat-name { font-size: .78rem; }
@@ -1347,9 +1370,28 @@
   .rdv-top-side { width: 42px; }
   .rdv-booking-header .rdv-back-btn,
   .rdv-booking-header .rdv-quit-btn { width: 32px; justify-content: center; padding: 0; }
-  .rdv-cat-grid { gap: .3rem; }
+  .rdv-cat-grid { gap: .28rem; }
+  .rdv-cat-card::before { height: clamp(90px, 26vw, 108px); }
+  .rdv-cat-img { height: clamp(88px, 25vw, 106px); }
+  .rdv-cat-name { font-size: .72rem; }
+  .rdv-cat-desc { font-size: .56rem; }
   .rdv-hair-grid-5,
   .rdv-hair-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ── Tablette / petits laptops ── */
+@media (min-width: 600px) {
+  .rdv-cat-card::before { height: 204px; }
+  .rdv-cat-img { height: 200px; }
+  .rdv-cat-grid { gap: 1rem; }
+}
+
+@media (min-width: 768px) {
+  .rdv-cat-grid {
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
 
 /* Positionnement final sous la navigation globale. */

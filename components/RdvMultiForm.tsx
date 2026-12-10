@@ -476,9 +476,9 @@ export default function RdvMultiForm() {
                     role="button"
                     tabIndex={0}
                     aria-pressed={cat === c.id}
-                    onClick={() => setCat(c.id)}
+                    onClick={() => setCat(cat === c.id ? null : c.id)}
                     onKeyDown={event => {
-                      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setCat(c.id) }
+                      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setCat(cat === c.id ? null : c.id) }
                     }}
                   >
                     <Image
@@ -522,6 +522,7 @@ export default function RdvMultiForm() {
                     key={s.id}
                     className={`rdv-cbtn-svc ${svcId === s.id ? 'sel' : ''}`}
                     onClick={() => {
+                      if (svcId === s.id) { setSvcId(null); return }
                       setSvcId(s.id); setDegId(null); setOpts([])
                       setLon(''); setObj(''); setNature(''); setEtats([])
                     }}
@@ -580,7 +581,7 @@ export default function RdvMultiForm() {
                   <button
                     key={d.id}
                     className={`rdv-cbtn-deg ${degId === d.id ? 'sel' : ''}`}
-                    onClick={() => setDegId(d.id)}
+                    onClick={() => setDegId(degId === d.id ? null : d.id)}
                   >
                     <div className="rdv-deg-name">{d.label}</div>
                     <div className="rdv-deg-desc">{d.desc}</div>
@@ -642,7 +643,7 @@ export default function RdvMultiForm() {
                 <div className="rdv-sec-lbl">Quelle est votre longueur actuelle ?</div>
                 <div className="rdv-hair-grid rdv-hair-grid-5">
                   {LENGTHS.map(item => (
-                    <button key={item.id} type="button" className={`rdv-hair-choice${lon === item.id ? ' sel' : ''}`} onClick={() => { setLon(item.id); if (!['mi-longs', 'longs', 'tres-longs'].includes(item.id)) setObj('') }}>
+                    <button key={item.id} type="button" className={`rdv-hair-choice${lon === item.id ? ' sel' : ''}`} onClick={() => { const next = lon === item.id ? '' : item.id; setLon(next); if (!['mi-longs', 'longs', 'tres-longs'].includes(next)) setObj('') }}>
                       {item.label}
                     </button>
                   ))}
@@ -654,7 +655,7 @@ export default function RdvMultiForm() {
                   <div className="rdv-sec-lbl">Quel est votre objectif ?</div>
                   <div className="rdv-hair-grid">
                     {OBJECTIVES.map(item => (
-                      <button key={item.id} type="button" className={`rdv-hair-choice${obj === item.id ? ' sel' : ''}`} onClick={() => setObj(item.id)}>
+                      <button key={item.id} type="button" className={`rdv-hair-choice${obj === item.id ? ' sel' : ''}`} onClick={() => setObj(obj === item.id ? '' : item.id)}>
                         {item.label}
                       </button>
                     ))}
@@ -666,7 +667,7 @@ export default function RdvMultiForm() {
                 <div className="rdv-sec-lbl">Quelle est la nature de vos cheveux ?</div>
                 <div className="rdv-hair-grid rdv-hair-grid-3">
                   {NATURES.map(item => (
-                    <button key={item.id} type="button" className={`rdv-hair-choice${nature === item.id ? ' sel' : ''}`} onClick={() => setNature(item.id)}>
+                    <button key={item.id} type="button" className={`rdv-hair-choice${nature === item.id ? ' sel' : ''}`} onClick={() => setNature(nature === item.id ? '' : item.id)}>
                       {item.label}
                     </button>
                   ))}
