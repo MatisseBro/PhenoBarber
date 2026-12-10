@@ -460,70 +460,50 @@
   gap: .75rem;
 }
 .rdv-cat-card {
-  background: #FAFAF8;
-  border: 1.5px solid rgba(0,0,0,.08);
+  background: #18130E;
+  border: 1.5px solid rgba(201,168,76,.18);
   border-radius: 14px;
   cursor: pointer;
-  position: relative;
-  transition: border-color .2s, box-shadow .2s;
+  transition: border-color .2s, background .2s, box-shadow .2s;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0 .5rem 1.2rem;
+  padding: 0 .5rem .9rem;
   overflow: hidden;
-}
-/* Zone sombre derrière les illustrations */
-.rdv-cat-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: clamp(107px, 29vw, 196px);
-  background: #191410;
-  border-radius: 12px 12px 0 0;
-  z-index: 0;
 }
 .rdv-cat-card.sel,
 .rdv-cat-card:hover {
   border-color: var(--rdv-yellow);
-  box-shadow: 0 0 0 1px var(--rdv-yellow), 0 8px 28px rgba(201,168,76,.1);
+  background: #1F1A10;
+  box-shadow: 0 0 0 1px var(--rdv-yellow), 0 8px 28px rgba(201,168,76,.12);
 }
-.rdv-cat-card.sel::before,
-.rdv-cat-card:hover::before { background: #231F17; }
 .rdv-cat-img {
-  position: relative;
-  z-index: 1;
   width: 100%;
   height: 190px;
-  object-fit: contain;
-  object-position: center bottom;
+  object-fit: cover;
+  object-position: center top;
   border-radius: 8px 8px 0 0;
   display: block;
-  margin-bottom: .6rem;
+  margin-bottom: .55rem;
 }
 .rdv-cat-div {
-  position: relative;
-  z-index: 1;
   width: 20px; height: 1px;
   background: rgba(201,168,76,.4);
-  margin: 0 auto .4rem;
+  margin: 0 auto .35rem;
 }
 .rdv-cat-name {
-  position: relative;
-  z-index: 1;
   font-family: var(--rdv-sans);
   font-size: 1rem;
   font-weight: 700;
-  color: var(--rdv-text);
+  color: #fff;
   text-align: center;
   letter-spacing: .02em;
 }
 .rdv-cat-desc {
-  position: relative;
-  z-index: 1;
   font-size: .72rem;
-  color: var(--rdv-faint);
+  color: rgba(255,255,255,.42);
   text-align: center;
-  margin-top: .2rem;
+  margin-top: .18rem;
   line-height: 1.3;
 }
 
@@ -1010,8 +990,7 @@
 }
 
 @media (min-width: 480px) {
-  .rdv-cat-card::before { height: 204px; }
-  .rdv-cat-img { height: 200px; }
+  .rdv-cat-img { height: 195px; }
   .rdv-cat-grid { gap: 1rem; }
 }
 
@@ -1190,13 +1169,12 @@
 
 .rdv-cat-grid { gap: .5rem; }
 .rdv-cat-card { padding: 0 .3rem .72rem; border-radius: 12px; }
-.rdv-cat-card::before { height: clamp(107px, 29vw, 152px); border-radius: 10px 10px 0 0; }
 .rdv-cat-img {
   width: 100%;
-  height: clamp(105px, 28vw, 148px);
-  margin: -.15rem 0 .2rem;
-  object-fit: contain;
+  height: clamp(100px, 27vw, 145px);
+  object-fit: cover;
   object-position: center top;
+  margin: 0 0 .4rem;
 }
 .rdv-cat-div { margin-bottom: .3rem; }
 .rdv-cat-name { font-size: .88rem; }
@@ -1356,8 +1334,7 @@
   .rdv-cbtn-svc,
   .rdv-cbtn-deg,
   .rdv-opt-grid-row { min-height: 50px; padding: .45rem .55rem; }
-  .rdv-cat-card::before { height: clamp(98px, 28vw, 122px); }
-  .rdv-cat-img { height: clamp(96px, 27vw, 118px); }
+  .rdv-cat-img { height: clamp(88px, 25vw, 112px); }
   .rdv-cat-card { padding-inline: .18rem; }
   .rdv-cat-name { font-size: .78rem; }
   .rdv-cat-desc { font-size: .58rem; }
@@ -1371,8 +1348,7 @@
   .rdv-booking-header .rdv-back-btn,
   .rdv-booking-header .rdv-quit-btn { width: 32px; justify-content: center; padding: 0; }
   .rdv-cat-grid { gap: .28rem; }
-  .rdv-cat-card::before { height: clamp(90px, 26vw, 108px); }
-  .rdv-cat-img { height: clamp(88px, 25vw, 106px); }
+  .rdv-cat-img { height: clamp(80px, 24vw, 100px); }
   .rdv-cat-name { font-size: .72rem; }
   .rdv-cat-desc { font-size: .56rem; }
   .rdv-hair-grid-5,
@@ -1381,7 +1357,6 @@
 
 /* ── Tablette / petits laptops ── */
 @media (min-width: 600px) {
-  .rdv-cat-card::before { height: 204px; }
   .rdv-cat-img { height: 200px; }
   .rdv-cat-grid { gap: 1rem; }
 }
