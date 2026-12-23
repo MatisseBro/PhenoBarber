@@ -19,7 +19,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Mot de passe incorrect' }, { status: 401 })
   }
 
-  // Reset le compteur sur succès
   try {
     await setAdminCookie()
   } catch {

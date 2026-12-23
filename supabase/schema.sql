@@ -54,14 +54,17 @@ create table if not exists rdv_bookings (
   slot             text not null,
   status           text not null default 'pending' check (status in ('pending','confirmed','cancelled')),
   notes            text,
+  group_id         text,
+  person_label     text,
   constraint rdv_bookings_date_slot_unique unique (date, slot)
 );
 
 alter table rdv_bookings enable row level security;
 
 -- Index pour requêtes fréquentes par date
-create index if not exists rdv_bookings_date_idx on rdv_bookings (date);
-create index if not exists rdv_bookings_status_idx on rdv_bookings (status);
+create index if not exists rdv_bookings_date_idx     on rdv_bookings (date);
+create index if not exists rdv_bookings_status_idx   on rdv_bookings (status);
+create index if not exists rdv_bookings_group_id_idx on rdv_bookings (group_id) where group_id is not null;
 
 -- ----------------------------------------------------------
 -- 3. Configuration des créneaux horaires

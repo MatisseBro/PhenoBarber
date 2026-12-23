@@ -7,6 +7,9 @@ import { FORMULE_LABELS } from "@/lib/constants";
 import type { Reservation, StatusType, FormulaType } from "@/lib/types";
 import type { RdvBooking, RdvStatus } from "@/lib/rdv-types";
 import ScheduleManager from "@/components/ScheduleManager";
+import AdminPhotoTab from "@/components/AdminPhotoTab";
+import AdminContentTab from "@/components/AdminContentTab";
+import AdminAgendaView from "@/components/AdminAgendaView";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { buildCsv } from "@/lib/csv";
 
@@ -201,7 +204,7 @@ const RDV_STATUS_LABELS: Record<RdvStatus, string> = {
 
 const CAT_LABELS: Record<string, string> = { homme: "Homme", femme: "Femme", enfant: "Enfant" };
 
-type AdminTab = "rdv" | "clients" | "location" | "schedule";
+type AdminTab = "rdv" | "clients" | "location" | "schedule" | "photos" | "contenu";
 
 interface AdminClient {
   id: string;
@@ -226,7 +229,7 @@ interface ClientImportError {
   details?: Array<{ line: number; message: string }>;
 }
 
-function DashboardIcon({ name }: { name: "agenda" | "clients" | "location" | "schedule" | "search" | "menu" | "download" | "home" | "logout" }) {
+function DashboardIcon({ name }: { name: "agenda" | "clients" | "location" | "schedule" | "search" | "menu" | "download" | "home" | "logout" | "photos" | "contenu" }) {
   const paths = {
     agenda: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" /></>,
     clients: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
@@ -237,6 +240,8 @@ function DashboardIcon({ name }: { name: "agenda" | "clients" | "location" | "sc
     download: <><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></>,
     home: <><path d="m3 11 9-8 9 8" /><path d="M5 10v10h14V10M9 20v-6h6v6" /></>,
     logout: <><path d="M10 17l5-5-5-5M15 12H3" /><path d="M15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" /></>,
+    photos: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M16 3H8M12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" /></>,
+    contenu: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z" /><path d="M14 2v6h6M8 13h8M8 17h4" /></>,
   };
   return <svg className="dashboard-icon" viewBox="0 0 24 24" aria-hidden="true">{paths[name]}</svg>;
 }
@@ -701,6 +706,8 @@ export default function AdminDashboard() {
     clients: { eyebrow: "Répertoire", title: "Clients", subtitle: "Retrouvez les coordonnées et l’historique de vos clients." },
     location: { eyebrow: "Fauteuils", title: "Demandes de location", subtitle: "Gérez les demandes des professionnels du salon." },
     schedule: { eyebrow: "Organisation", title: "Créneaux & horaires", subtitle: "Définissez les ouvertures, fermetures et indisponibilités." },
+    photos: { eyebrow: "Médias", title: "Gestion des photos", subtitle: "Uploadez et gérez les images affichées sur le site." },
+    contenu: { eyebrow: "CMS", title: "Contenus du site", subtitle: "Modifiez les textes et informations visibles sur chaque page." },
   };
   const currentMeta = tabMeta[activeTab];
   return (
@@ -739,8 +746,11 @@ export default function AdminDashboard() {
       <button className={`dashboard-scrim${sidebarOpen ? " is-open" : ""}`} aria-label="Fermer le menu" onClick={() => setSidebarOpen(false)} />
       <aside className={`dashboard-sidebar${sidebarOpen ? " is-open" : ""}`}>
         <Link href="/" className="dashboard-brand">
-          <span className="dashboard-brand-mark">P<span>&amp;</span></span>
-          <span><strong>PHENO&amp;CO</strong><small>Espace administrateur</small></span>
+          <span className="dashboard-brand-accent" aria-hidden="true" />
+          <span>
+            <strong className="dashboard-brand-name">PHENO<span>&amp;</span>CO</strong>
+            <small className="dashboard-brand-sub">Administration</small>
+          </span>
         </Link>
         <p className="dashboard-nav-title">Votre salon</p>
         <nav className="dashboard-nav" aria-label="Navigation du tableau de bord">
@@ -749,7 +759,9 @@ export default function AdminDashboard() {
             { key: "clients", label: "Clients", icon: "clients", count: clientTotal || undefined },
             { key: "location", label: "Location fauteuil", icon: "location", count: stats.total },
             { key: "schedule", label: "Créneaux & horaires", icon: "schedule" },
-          ] as { key: AdminTab; label: string; icon: "agenda" | "clients" | "location" | "schedule"; count?: number }[]).map(item => (
+            { key: "photos", label: "Photos du site", icon: "photos" },
+            { key: "contenu", label: "Contenus", icon: "contenu" },
+          ] as { key: AdminTab; label: string; icon: "agenda" | "clients" | "location" | "schedule" | "photos" | "contenu"; count?: number }[]).map(item => (
             <button
               key={item.key}
               className={`dashboard-nav-item${activeTab === item.key ? " is-active" : ""}`}
@@ -782,7 +794,7 @@ export default function AdminDashboard() {
           </label>
           <div className="dashboard-top-actions">
             <span className="dashboard-connection"><i /> Base connectée</span>
-            {activeTab !== "schedule" && activeTab !== "clients" && (
+            {(activeTab === "rdv" || activeTab === "location") && (
               <button className="dashboard-button dashboard-button-ghost" onClick={() => activeTab === "rdv" ? exportRdvCSV(filteredRdv) : exportCSV(filtered)}>
                 <DashboardIcon name="download" /> Exporter CSV
               </button>
@@ -817,66 +829,73 @@ export default function AdminDashboard() {
               ))}
             </div>
 
-            <div className="filter-bar" style={{ flexDirection: "column", alignItems: "stretch", gap: ".65rem" }}>
-              <div style={{ display: "flex", gap: ".4rem", flexWrap: "wrap" }}>
-                {([
-                  { key: "all",      label: "Tous" },
-                  { key: "today",    label: "Aujourd'hui" },
-                  { key: "tomorrow", label: "Demain" },
-                  { key: "upcoming", label: "À venir" },
-                ] as const).map(f => (
-                  <button
-                    key={f.key}
-                    onClick={() => setRdvDateFilter(f.key)}
-                    style={{
-                      padding: ".3rem .8rem",
-                      borderRadius: 99,
-                      border: `1.5px solid ${rdvDateFilter === f.key ? "var(--yellow)" : "rgba(255,255,255,.12)"}`,
-                      background: rdvDateFilter === f.key ? "rgba(253,224,71,.12)" : "transparent",
-                      color: rdvDateFilter === f.key ? "var(--yellow)" : "rgba(255,255,255,.45)",
-                      fontWeight: rdvDateFilter === f.key ? 700 : 400,
-                      fontSize: ".8rem",
-                      cursor: "pointer",
-                      transition: "all .15s",
-                      letterSpacing: ".02em",
-                    }}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: ".75rem" }}>
-                <select className="form-select filter-select" value={rdvFilterStatus} onChange={e => setRdvFilterStatus(e.target.value as RdvStatus | "all")}>
-                  <option value="all">Tous les statuts</option>
-                  <option value="pending">En attente</option>
-                  <option value="confirmed">Confirmé</option>
-                  <option value="cancelled">Annulé</option>
-                </select>
-                <span className="filter-count">{filteredRdv.length} résultat{filteredRdv.length !== 1 ? "s" : ""}</span>
-              </div>
-            </div>
-
-            {filteredRdv.length === 0 ? (
-              <div className="empty-state">
-                <div className="empty-state-icon">📭</div>
-                <p>Aucun rendez-vous trouvé.</p>
-              </div>
-            ) : (
-              <>
-                <div className="res-list">
-                  {rdvVisible.map(b => (
-                    <RdvBookingCard key={b.id} booking={b} onStatusChange={requestRdvStatus} />
+            <AdminAgendaView
+              bookings={rdvBookings}
+              onStatusChange={requestRdvStatus}
+              filterStatus={rdvFilterStatus}
+              searchQuery={searchQuery}
+            >
+              <div className="filter-bar" style={{ flexDirection: "column", alignItems: "stretch", gap: ".65rem" }}>
+                <div style={{ display: "flex", gap: ".4rem", flexWrap: "wrap" }}>
+                  {([
+                    { key: "all",      label: "Tous" },
+                    { key: "today",    label: "Aujourd'hui" },
+                    { key: "tomorrow", label: "Demain" },
+                    { key: "upcoming", label: "À venir" },
+                  ] as const).map(f => (
+                    <button
+                      key={f.key}
+                      onClick={() => setRdvDateFilter(f.key)}
+                      style={{
+                        padding: ".3rem .8rem",
+                        borderRadius: 99,
+                        border: `1.5px solid ${rdvDateFilter === f.key ? "var(--yellow)" : "rgba(255,255,255,.12)"}`,
+                        background: rdvDateFilter === f.key ? "rgba(253,224,71,.12)" : "transparent",
+                        color: rdvDateFilter === f.key ? "var(--yellow)" : "rgba(255,255,255,.45)",
+                        fontWeight: rdvDateFilter === f.key ? 700 : 400,
+                        fontSize: ".8rem",
+                        cursor: "pointer",
+                        transition: "all .15s",
+                        letterSpacing: ".02em",
+                      }}
+                    >
+                      {f.label}
+                    </button>
                   ))}
                 </div>
-                {rdvPageCount > 1 && (
-                  <div className="pagination">
-                    <button className="btn btn-ghost btn-sm" disabled={rdvPage === 0} onClick={() => setRdvPage(p => p - 1)}>← Précédent</button>
-                    <span className="page-info">{rdvPage + 1} / {rdvPageCount}</span>
-                    <button className="btn btn-ghost btn-sm" disabled={rdvPage >= rdvPageCount - 1} onClick={() => setRdvPage(p => p + 1)}>Suivant →</button>
+                <div style={{ display: "flex", alignItems: "center", gap: ".75rem" }}>
+                  <select className="form-select filter-select" value={rdvFilterStatus} onChange={e => setRdvFilterStatus(e.target.value as RdvStatus | "all")}>
+                    <option value="all">Tous les statuts</option>
+                    <option value="pending">En attente</option>
+                    <option value="confirmed">Confirmé</option>
+                    <option value="cancelled">Annulé</option>
+                  </select>
+                  <span className="filter-count">{filteredRdv.length} résultat{filteredRdv.length !== 1 ? "s" : ""}</span>
+                </div>
+              </div>
+
+              {filteredRdv.length === 0 ? (
+                <div className="empty-state">
+                  <div className="empty-state-icon">📭</div>
+                  <p>Aucun rendez-vous trouvé.</p>
+                </div>
+              ) : (
+                <>
+                  <div className="res-list">
+                    {rdvVisible.map(b => (
+                      <RdvBookingCard key={b.id} booking={b} onStatusChange={requestRdvStatus} />
+                    ))}
                   </div>
-                )}
-              </>
-            )}
+                  {rdvPageCount > 1 && (
+                    <div className="pagination">
+                      <button className="btn btn-ghost btn-sm" disabled={rdvPage === 0} onClick={() => setRdvPage(p => p - 1)}>← Précédent</button>
+                      <span className="page-info">{rdvPage + 1} / {rdvPageCount}</span>
+                      <button className="btn btn-ghost btn-sm" disabled={rdvPage >= rdvPageCount - 1} onClick={() => setRdvPage(p => p + 1)}>Suivant →</button>
+                    </div>
+                  )}
+                </>
+              )}
+            </AdminAgendaView>
           </>
         )}
 
@@ -1038,6 +1057,12 @@ export default function AdminDashboard() {
         )}
         {/* ── CRÉNEAUX TAB ── */}
         {activeTab === "schedule" && <ScheduleManager />}
+
+        {/* ── PHOTOS TAB ── */}
+        {activeTab === "photos" && <AdminPhotoTab />}
+
+        {/* ── CONTENUS TAB ── */}
+        {activeTab === "contenu" && <AdminContentTab />}
 
         </div>
       </div>

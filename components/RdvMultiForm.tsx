@@ -1,7 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
-import Image from 'next/image'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import Link from 'next/link'
 
 /* ────────────────────────────────────────────
@@ -91,6 +90,49 @@ function WaIcon() {
    MAIN COMPONENT
 ──────────────────────────────────────────── */
 export default function RdvMultiForm() {
+  interface GroupPerson {
+    cat: Cat; svcId: string; svcLabel: string
+    degId: string | null; degLabel: string | null
+    opts: string[]; optsLabels: string[]
+    lon: string; obj: string; nature: string; etats: string[]
+    totalPrice: number; totalDur: number
+  }
+
+  const [groupPersons, setGroupPersons] = useState<GroupPerson[]>([])
+  const [rdvPhotoUrls, setRdvPhotoUrls] = useState<Record<string, string>>({})
+  useEffect(() => {
+    fetch('/api/site/photos').then(r => r.ok ? r.json() : null).then((d: { photos: Record<string, string> } | null) => {
+      if (d?.photos) setRdvPhotoUrls(d.photos)
+    }).catch(() => {})
+  }, [])
+
+  const [showAddPersonModal, setShowAddPersonModal] = useState(false)
+  const [addPersonSearch, setAddPersonSearch] = useState('')
+  const [addPersonResults, setAddPersonResults] = useState<{ nomClient: string; categorie: Cat; prestationLabel: string }[]>([])
+  const [addPersonSearching, setAddPersonSearching] = useState(false)
+  const addPersonSearchRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!showAddPersonModal) { setAddPersonSearch(''); setAddPersonResults([]); return }
+    const t = setTimeout(() => addPersonSearchRef.current?.focus(), 80)
+    return () => clearTimeout(t)
+  }, [showAddPersonModal])
+
+  useEffect(() => {
+    if (addPersonSearch.length < 2) { setAddPersonResults([]); return }
+    setAddPersonSearching(true)
+    const t = setTimeout(() => {
+      fetch(`/api/clients/search?q=${encodeURIComponent(addPersonSearch)}`)
+        .then(r => r.ok ? r.json() : null)
+        .then((d: { clients: { nomClient: string; categorie: Cat; prestationLabel: string }[] } | null) => {
+          setAddPersonResults(d?.clients ?? [])
+        })
+        .catch(() => {})
+        .finally(() => setAddPersonSearching(false))
+    }, 320)
+    return () => clearTimeout(t)
+  }, [addPersonSearch])
+
   const [cat, setCat] = useState<Cat | null>(null)
   const [svcId, setSvcId] = useState<string | null>(null)
   const [degId, setDegId] = useState<string | null>(null)
@@ -159,6 +201,29 @@ export default function RdvMultiForm() {
     setEtats(prev => prev.includes(id) ? prev.filter(value => value !== id) : [...prev, id])
   }
 
+  function addPerson(preset?: { cat?: Cat }) {
+    if (!cat || !svcId || !svc) return
+    const deg = degId ? DEGS.find(d => d.id === degId) : null
+    setGroupPersons(prev => [...prev, {
+      cat, svcId, svcLabel: svc.label,
+      degId, degLabel: deg?.label ?? null,
+      opts, optsLabels: opts.map(id => OPTS.find(o => o.id === id)?.label ?? id),
+      lon, obj, nature, etats,
+      totalPrice, totalDur,
+    }])
+    const nextCat = preset?.cat ?? null
+    setCat(nextCat); setSvcId(null); setDegId(null); setOpts([])
+    setLon(''); setObj(''); setNature(''); setEtats([])
+    setShowAddPersonModal(false)
+    setAddPersonSearch('')
+    setAddPersonResults([])
+    setStep(nextCat ? 2 : 1)
+  }
+
+  function removePerson(idx: number) {
+    setGroupPersons(prev => prev.filter((_, i) => i !== idx))
+  }
+
   /* ── Restore form state and identity for the current browser tab ── */
   useEffect(() => {
     let sessionRestored = false
@@ -184,6 +249,7 @@ export default function RdvMultiForm() {
           if (s.rememberContact === true) setRememberContact(true)
           if (s.calY) setCalY(s.calY)
           if (s.calM !== undefined) setCalM(s.calM)
+          if (Array.isArray(s.groupPersons)) setGroupPersons(s.groupPersons)
           setStep(s.step)
           sessionRestored = true
         }
@@ -211,11 +277,13 @@ export default function RdvMultiForm() {
   useEffect(() => {
     if (step === 11) { sessionStorage.removeItem('rdv_form'); return }
     try {
-      sessionStorage.setItem('rdv_form', JSON.stringify({ step, cat, svcId, degId, opts, lon, obj, nature, etats, message, date, slot, nom, tel, email, rememberContact, calY, calM }))
+      sessionStorage.setItem('rdv_form', JSON.stringify({ step, cat, svcId, degId, opts, lon, obj, nature, etats, message, date, slot, nom, tel, email, rememberContact, calY, calM, groupPersons }))
     } catch {}
-  }, [step, cat, svcId, degId, opts, lon, obj, nature, etats, message, date, slot, nom, tel, email, rememberContact, calY, calM])
+  }, [step, cat, svcId, degId, opts, lon, obj, nature, etats, message, date, slot, nom, tel, email, rememberContact, calY, calM, groupPersons])
 
   useEffect(() => {
+    const main = document.querySelector<HTMLElement>('.rdv-main, .rdv-main-wide')
+    if (main) main.scrollTop = 0
     const frame = window.requestAnimationFrame(() => {
       const title = document.querySelector<HTMLElement>('.rdv-card-title')
       if (title) {
@@ -291,13 +359,60 @@ export default function RdvMultiForm() {
     if (!cat || !svcId || !svc || !date || !slot) return
     setSubmitting(true)
     setSubmitError(false)
+
+    function persistContact() {
+      try {
+        if (rememberContact) saveRememberedContact(localStorage, { nom: nom.trim(), tel: tel.trim(), email: email.trim() })
+        else clearRememberedContact(localStorage)
+      } catch {}
+    }
+
+    // ── GROUP BOOKING ──────────────────────────────────────────────────────
+    if (groupPersons.length > 0) {
+      const all = [...groupPersons, { cat, svcId, opts, etats, degId, totalPrice, totalDur } as GroupPerson]
+      try {
+        const res = await fetch('/api/rdv/group', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            persons: all.map((p, i) => ({
+              cat: p.cat,
+              svcId: p.svcId,
+              personLabel: `Personne ${i + 1}`,
+              degId: p.degId ?? undefined,
+              opts: p.opts,
+              hairStates: p.etats,
+            })),
+            date,
+            startSlot: slot,
+            nom: nom.trim(),
+            email: email.trim(),
+            telephone: tel.trim(),
+            marketingConsent,
+          }),
+        })
+        if (res.status === 409) { setSlot(null); setStep(9); return }
+        if (!res.ok) throw new Error()
+        const json = await res.json().catch(() => ({}))
+        persistContact()
+        setEmailError(json.emailSent === false)
+        setStep(11)
+      } catch {
+        setSubmitError(true)
+      } finally {
+        setSubmitting(false)
+      }
+      return
+    }
+
+    // ── SINGLE BOOKING ─────────────────────────────────────────────────────
     const deg = degId ? DEGS.find(d => d.id === degId) : null
     const selectedOpts = opts.map(id => OPTS.find(o => o.id === id)).filter(Boolean) as typeof OPTS
     const hairNotes = [
-      `Longueur : ${LENGTHS.find(item => item.id === lon)?.label ?? lon}`,
+      lon ? `Longueur : ${LENGTHS.find(item => item.id === lon)?.label ?? lon}` : '',
       obj ? `Objectif : ${OBJECTIVES.find(item => item.id === obj)?.label ?? obj}` : '',
-      `Nature : ${NATURES.find(item => item.id === nature)?.label ?? nature}`,
-      `État : ${etats.map(id => HAIR_STATES.find(item => item.id === id)?.label ?? id).join(', ')}`,
+      nature ? `Nature : ${NATURES.find(item => item.id === nature)?.label ?? nature}` : '',
+      etats.length > 0 ? `État : ${etats.map(id => HAIR_STATES.find(item => item.id === id)?.label ?? id).join(', ')}` : '',
       message.trim() ? `Message : ${message.trim()}` : '',
     ].filter(Boolean).join('\n')
     const booking = {
@@ -325,21 +440,10 @@ export default function RdvMultiForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(booking),
       })
-      if (res.status === 409) {
-        setSlot(null)
-        setStep(9)
-        return
-      }
+      if (res.status === 409) { setSlot(null); setStep(9); return }
       if (!res.ok) throw new Error()
-
       const json = await res.json().catch(() => ({}))
-      try {
-        if (rememberContact) {
-          saveRememberedContact(localStorage, { nom: nom.trim(), tel: tel.trim(), email: email.trim() })
-        } else {
-          clearRememberedContact(localStorage)
-        }
-      } catch {}
+      persistContact()
       setEmailError(json.emailSent === false)
       setStep(11)
     } catch {
@@ -384,6 +488,21 @@ export default function RdvMultiForm() {
     const svcLabel = svc?.label ?? 'Prestation'
     const msg = `Bonjour PHENO&CO,\nJe voudrais prendre un rendez-vous pour : ${svcLabel}.\nDate souhaitée : ${dateLabel} à ${slot ?? '--'}.\nNom : ${nom}\nTél : ${tel}\nEmail : ${email}`
     return `https://wa.me/33769432605?text=${encodeURIComponent(msg)}`
+  }
+
+  function cancelAddPerson() {
+    const last = groupPersons[groupPersons.length - 1]
+    if (!last) return
+    setCat(last.cat)
+    setSvcId(last.svcId)
+    setDegId(last.degId ?? null)
+    setOpts(last.opts)
+    setLon(last.lon)
+    setObj(last.obj)
+    setNature(last.nature)
+    setEtats(last.etats)
+    setGroupPersons(prev => prev.slice(0, -1))
+    setStep(8)
   }
 
   /* ── Back logic ── */
@@ -434,14 +553,21 @@ export default function RdvMultiForm() {
             <small>Rendez-vous</small>
           </Link>
           <div className="rdv-top-side rdv-top-side-end">
-            {step < 11 && (
+            {step < 11 && groupPersons.length > 0 && step < 8 ? (
+              <button className="rdv-quit-btn" onClick={cancelAddPerson}>
+                <span>Annuler</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            ) : step < 11 ? (
               <Link href="/" className="rdv-quit-btn">
                 <span>Quitter</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
               </Link>
-            )}
+            ) : null}
           </div>
         </div>
 
@@ -461,16 +587,21 @@ export default function RdvMultiForm() {
       {/* ── STEP 1 : CATÉGORIE ── */}
       {step === 1 && (
         <>
-          <div className="rdv-main">
+          <div className="rdv-main-wide">
             <div className="rdv-card">
+              {groupPersons.length > 0 && (
+                <div className="rdv-group-banner">
+                  Personne {groupPersons.length + 1} — Groupe de {groupPersons.length + 1} personnes
+                </div>
+              )}
               <div className="rdv-card-title">Je suis…</div>
               <div className="rdv-card-sub">Votre sélection nous permet d&apos;afficher les prestations et prix adaptés.</div>
               <div className="rdv-cat-grid">
                 {([
-                  { id: 'homme',  label: 'Homme',  desc: 'Coupe, barbe, dégradé', img: '/rdv-homme.png'  },
-                  { id: 'femme',  label: 'Femme',  desc: 'Big Chop, couleur',     img: '/rdv-femme.png'  },
-                  { id: 'enfant', label: 'Enfant', desc: 'De 2 à 16 ans',         img: '/rdv-enfant.png' },
-                ] as { id: Cat; label: string; desc: string; img: string }[]).map(c => (
+                  { id: 'homme',  label: 'Homme',  desc: 'Coupe, barbe, dégradé', img: '/rdv-homme.png',  slotKey: 'rdv.homme'  },
+                  { id: 'femme',  label: 'Femme',  desc: 'Big Chop, couleur',     img: '/rdv-femme.png',  slotKey: 'rdv.femme'  },
+                  { id: 'enfant', label: 'Enfant', desc: 'De 2 à 16 ans',         img: '/rdv-enfant.png', slotKey: 'rdv.enfant' },
+                ] as { id: Cat; label: string; desc: string; img: string; slotKey: string }[]).map(c => (
                   <div
                     key={c.id}
                     className={`rdv-cat-card ${cat === c.id ? 'sel' : ''}`}
@@ -482,11 +613,11 @@ export default function RdvMultiForm() {
                       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setCat(cat === c.id ? null : c.id) }
                     }}
                   >
-                    <Image
-                      src={c.img}
-                      alt={c.label}
-                      width={160}
-                      height={130}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={rdvPhotoUrls[c.slotKey] || c.img}
+                      alt=""
+                      loading="lazy"
                       className="rdv-cat-img"
                     />
                     <div className="rdv-cat-div" />
@@ -497,7 +628,7 @@ export default function RdvMultiForm() {
               </div>
             </div>
           </div>
-          <div className="rdv-sticky">
+          <div className="rdv-sticky rdv-sticky-wide">
             <div className="rdv-sticky-in">
               <div className="rdv-nav-btns rdv-nav-btns-single">
                 <button className="rdv-btn-next" disabled={!cat} onClick={() => setStep(2)}>
@@ -607,7 +738,7 @@ export default function RdvMultiForm() {
       {/* ── STEP 3b : WHATSAPP (if wa and no hasSub) ── */}
       {step === 3 && svc?.wa && !svc.hasSub && (
         <>
-          <div className="rdv-main">
+          <div className="rdv-main-wide">
             <div className="rdv-card">
               <div className="rdv-card-title">Diagnostic préalable</div>
               <div className="rdv-card-sub">Cette prestation nécessite une confirmation avant réservation.</div>
@@ -635,10 +766,13 @@ export default function RdvMultiForm() {
       {/* ── STEP 4 : LONGUEUR ── */}
       {step === 4 && (
         <>
-          <div className="rdv-main">
+          <div className="rdv-main-wide">
             <div className="rdv-card">
               <div className="rdv-card-title">Longueur actuelle</div>
-              <div className="rdv-card-sub">Quelle est la longueur de vos cheveux aujourd&apos;hui ?</div>
+              <div className="rdv-card-sub">
+                Quelle est la longueur de vos cheveux aujourd&apos;hui ?{' '}
+                <span className="rdv-optional-tag">Facultatif</span>
+              </div>
               <div className="rdv-lon-grid">
                 {LENGTHS.map(item => (
                   <button
@@ -665,16 +799,12 @@ export default function RdvMultiForm() {
               )}
             </div>
           </div>
-          <div className="rdv-sticky">
+          <div className="rdv-sticky rdv-sticky-wide">
             <div className="rdv-sticky-in">
               <div className="rdv-nav-btns">
                 <button className="rdv-btn-back" onClick={goBack}>← Retour</button>
-                <button
-                  className="rdv-btn-next"
-                  disabled={!lon || (objectiveRequired && !obj)}
-                  onClick={() => setStep(5)}
-                >
-                  Continuer →
+                <button className="rdv-btn-next" onClick={() => setStep(5)}>
+                  {lon ? 'Continuer →' : 'Passer →'}
                 </button>
               </div>
             </div>
@@ -685,10 +815,13 @@ export default function RdvMultiForm() {
       {/* ── STEP 5 : NATURE DES CHEVEUX ── */}
       {step === 5 && (
         <>
-          <div className="rdv-main">
+          <div className="rdv-main-wide">
             <div className="rdv-card">
               <div className="rdv-card-title">Nature des cheveux</div>
-              <div className="rdv-card-sub">Quel type de cheveux avez-vous ?</div>
+              <div className="rdv-card-sub">
+                Quel type de cheveux avez-vous ?{' '}
+                <span className="rdv-optional-tag">Facultatif</span>
+              </div>
               <div className="rdv-nat-grid">
                 {NATURES.map(item => (
                   <button
@@ -709,12 +842,12 @@ export default function RdvMultiForm() {
               )}
             </div>
           </div>
-          <div className="rdv-sticky">
+          <div className="rdv-sticky rdv-sticky-wide">
             <div className="rdv-sticky-in">
               <div className="rdv-nav-btns">
                 <button className="rdv-btn-back" onClick={goBack}>← Retour</button>
-                <button className="rdv-btn-next" disabled={!nature} onClick={() => setStep(6)}>
-                  Continuer →
+                <button className="rdv-btn-next" onClick={() => setStep(6)}>
+                  {nature ? 'Continuer →' : 'Passer →'}
                 </button>
               </div>
             </div>
@@ -725,10 +858,13 @@ export default function RdvMultiForm() {
       {/* ── STEP 6 : ÉTAT DES CHEVEUX ── */}
       {step === 6 && (
         <>
-          <div className="rdv-main">
+          <div className="rdv-main-wide">
             <div className="rdv-card">
               <div className="rdv-card-title">État des cheveux</div>
-              <div className="rdv-card-sub">Dans quel état sont-ils aujourd&apos;hui ? (Plusieurs choix possibles)</div>
+              <div className="rdv-card-sub">
+                Dans quel état sont-ils aujourd&apos;hui ?{' '}
+                <span className="rdv-optional-tag">Facultatif</span>
+              </div>
               <div className="rdv-hair-grid rdv-hair-grid-3 rdv-hair-grid-state" style={{ marginTop: '.75rem' }}>
                 {HAIR_STATES.map(item => (
                   <button key={item.id} type="button" className={`rdv-hair-choice rdv-hair-multi${etats.includes(item.id) ? ' sel' : ''}`} onClick={() => toggleHairState(item.id)}>
@@ -742,12 +878,12 @@ export default function RdvMultiForm() {
               )}
             </div>
           </div>
-          <div className="rdv-sticky">
+          <div className="rdv-sticky rdv-sticky-wide">
             <div className="rdv-sticky-in">
               <div className="rdv-nav-btns">
                 <button className="rdv-btn-back" onClick={goBack}>← Retour</button>
-                <button className="rdv-btn-next" disabled={etats.length === 0} onClick={() => setStep(7)}>
-                  Continuer →
+                <button className="rdv-btn-next" onClick={() => setStep(7)}>
+                  {etats.length > 0 ? 'Continuer →' : 'Passer →'}
                 </button>
               </div>
             </div>
@@ -814,10 +950,28 @@ export default function RdvMultiForm() {
       {/* ── STEP 8 : RÉCAP ── */}
       {step === 8 && (
         <>
-          <div className="rdv-main">
+          <div className="rdv-main-wide">
             <div className="rdv-card">
               <div className="rdv-card-title">Récapitulatif</div>
               <div className="rdv-card-sub">Vérifiez votre sélection avant de choisir un créneau.</div>
+
+              {groupPersons.length > 0 && (
+                <div className="rdv-group-list">
+                  {groupPersons.map((p, i) => (
+                    <div key={i} className="rdv-group-item">
+                      <div className="rdv-group-item-info">
+                        <span className="rdv-group-item-label">Personne {i + 1}</span>
+                        <span className="rdv-group-item-svc">{CAT_LABELS[p.cat]} · {p.svcLabel}</span>
+                      </div>
+                      <div className="rdv-group-item-right">
+                        <span className="rdv-group-item-price">{p.totalPrice > 0 ? `${p.totalPrice} €` : 'Sur devis'}</span>
+                        <button className="rdv-group-item-remove" onClick={() => removePerson(i)} aria-label={`Retirer personne ${i + 1}`}>✕</button>
+                      </div>
+                    </div>
+                  ))}
+                  <div className="rdv-group-current-label">Personne {groupPersons.length + 1}</div>
+                </div>
+              )}
               <div className="rdv-rl">
                 <span className="rdv-rl-k">Profil</span>
                 <span className="rdv-rl-v">{cat ? CAT_LABELS[cat] : '--'}</span>
@@ -832,22 +986,29 @@ export default function RdvMultiForm() {
                   <span className="rdv-rl-v">{DEGS.find(d => d.id === degId)?.label ?? '--'}</span>
                 </div>
               )}
-              <div className="rdv-rl">
-                <span className="rdv-rl-k">Cheveux</span>
-                <span className="rdv-rl-v">
-                  {LENGTHS.find(item => item.id === lon)?.label} · {NATURES.find(item => item.id === nature)?.label}
-                </span>
-              </div>
+              {(lon || nature) && (
+                <div className="rdv-rl">
+                  <span className="rdv-rl-k">Cheveux</span>
+                  <span className="rdv-rl-v">
+                    {[
+                      LENGTHS.find(item => item.id === lon)?.label,
+                      NATURES.find(item => item.id === nature)?.label,
+                    ].filter(Boolean).join(' · ') || '—'}
+                  </span>
+                </div>
+              )}
               {obj && (
                 <div className="rdv-rl">
                   <span className="rdv-rl-k">Objectif</span>
                   <span className="rdv-rl-v">{OBJECTIVES.find(item => item.id === obj)?.label}</span>
                 </div>
               )}
-              <div className="rdv-rl">
-                <span className="rdv-rl-k">État</span>
-                <span className="rdv-rl-v">{etats.map(id => HAIR_STATES.find(item => item.id === id)?.label).filter(Boolean).join(', ')}</span>
-              </div>
+              {etats.length > 0 && (
+                <div className="rdv-rl">
+                  <span className="rdv-rl-k">État</span>
+                  <span className="rdv-rl-v">{etats.map(id => HAIR_STATES.find(item => item.id === id)?.label).filter(Boolean).join(', ')}</span>
+                </div>
+              )}
               {opts.length > 0 && (
                 <div className="rdv-rl">
                   <span className="rdv-rl-k">Options</span>
@@ -865,14 +1026,19 @@ export default function RdvMultiForm() {
               <div className="rdv-recap-note">
                 Tarif indicatif basé sur vos sélections. Le prix final est confirmé à votre arrivée au salon.
               </div>
+              {groupPersons.length < 3 && (
+                <button className="rdv-btn-addperson" onClick={() => setShowAddPersonModal(true)}>
+                  + Ajouter une personne{groupPersons.length > 0 ? ` (${groupPersons.length + 1} pers.)` : ''}
+                </button>
+              )}
             </div>
           </div>
-          <div className="rdv-sticky">
+          <div className="rdv-sticky rdv-sticky-wide">
             <div className="rdv-sticky-in">
               <div className="rdv-nav-btns">
                 <button className="rdv-btn-back" onClick={goBack}>← Modifier</button>
                 <button className="rdv-btn-next" onClick={() => setStep(9)}>
-                  Choisir un créneau →
+                  {groupPersons.length > 0 ? `Créneau pour ${groupPersons.length + 1} pers. →` : 'Choisir un créneau →'}
                 </button>
               </div>
             </div>
@@ -883,7 +1049,7 @@ export default function RdvMultiForm() {
       {/* ── STEP 9 : CALENDRIER ── */}
       {step === 9 && (
         <>
-          <div className="rdv-main">
+          <div className="rdv-main-wide">
             <div className="rdv-card">
               <div className="rdv-card-title">Choisissez votre créneau</div>
               <div className="rdv-card-sub">Sélectionnez une date puis l&apos;heure souhaitée.</div>
@@ -953,7 +1119,7 @@ export default function RdvMultiForm() {
               )}
             </div>
           </div>
-          <div className="rdv-sticky">
+          <div className="rdv-sticky rdv-sticky-wide">
             <div className="rdv-sticky-in">
               <div className="rdv-nav-btns">
                 <button className="rdv-btn-back" onClick={goBack}>← Retour</button>
@@ -969,7 +1135,7 @@ export default function RdvMultiForm() {
       {/* ── STEP 10 : COORDONNÉES ── */}
       {step === 10 && (
         <>
-          <div className="rdv-main">
+          <div className="rdv-main-wide">
             <div className="rdv-card">
               <div className="rdv-card-title">Vos coordonnées</div>
               <div className="rdv-card-sub">Pour recevoir votre confirmation par e-mail et SMS.</div>
@@ -1086,7 +1252,7 @@ export default function RdvMultiForm() {
               </div>
             </div>
           </div>
-          <div className="rdv-sticky">
+          <div className="rdv-sticky rdv-sticky-wide">
             <div className="rdv-sticky-in">
               {submitError && (
                 <div role="alert" style={{ color: '#f66', fontSize: '.8rem', textAlign: 'center', marginBottom: '.5rem' }}>
@@ -1110,7 +1276,7 @@ export default function RdvMultiForm() {
 
       {/* ── STEP 11 : CONFIRMATION ── */}
       {step === 11 && (
-        <div className="rdv-main" style={{ paddingBottom: '2rem' }}>
+        <div className="rdv-main-wide" style={{ paddingBottom: '2rem' }}>
           <div className="rdv-card" style={{ textAlign: 'center', padding: '2rem 1.4rem' }}>
             <div className="rdv-conf-icon">✓</div>
             <div className="rdv-conf-title">Réservation confirmée !</div>
@@ -1168,6 +1334,58 @@ export default function RdvMultiForm() {
             >
               ← Retour à l&apos;accueil
             </Link>
+          </div>
+        </div>
+      )}
+
+      {/* ── MODAL AJOUTER UNE PERSONNE ── */}
+      {showAddPersonModal && (
+        <div
+          className="rdv-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Ajouter une personne"
+          onClick={() => setShowAddPersonModal(false)}
+        >
+          <div className="rdv-modal" onClick={e => e.stopPropagation()}>
+            <div className="rdv-modal-head">
+              <span className="rdv-modal-title">Ajouter une personne</span>
+              <button className="rdv-modal-close" onClick={() => setShowAddPersonModal(false)} aria-label="Fermer">✕</button>
+            </div>
+            <div className="rdv-modal-body">
+              <p className="rdv-modal-desc">Cherchez un client précédent pour préremplir sa catégorie, ou cliquez sur Nouveau pour tout resaisir.</p>
+              <div className="rdv-modal-search-wrap">
+                <input
+                  ref={addPersonSearchRef}
+                  className="rdv-modal-search"
+                  type="text"
+                  placeholder="Nom du client…"
+                  value={addPersonSearch}
+                  onChange={e => setAddPersonSearch(e.target.value)}
+                  autoComplete="off"
+                />
+                {addPersonSearching && <span className="rdv-modal-searching">…</span>}
+              </div>
+              {addPersonResults.length > 0 && (
+                <div className="rdv-modal-results">
+                  {addPersonResults.map((r, i) => (
+                    <button key={i} className="rdv-modal-result" onClick={() => addPerson({ cat: r.categorie })}>
+                      <span className="rdv-modal-result-name">{r.nomClient}</span>
+                      <span className="rdv-modal-result-svc">
+                        {r.categorie.charAt(0).toUpperCase() + r.categorie.slice(1)} · {r.prestationLabel}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {addPersonSearch.length >= 2 && !addPersonSearching && addPersonResults.length === 0 && (
+                <p className="rdv-modal-noresult">Aucun client trouvé</p>
+              )}
+            </div>
+            <div className="rdv-modal-foot">
+              <button className="rdv-btn-back" onClick={() => setShowAddPersonModal(false)}>Annuler</button>
+              <button className="rdv-btn-next" onClick={() => addPerson()}>Nouveau →</button>
+            </div>
           </div>
         </div>
       )}

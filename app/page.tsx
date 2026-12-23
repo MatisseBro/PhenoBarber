@@ -34,16 +34,17 @@ const whyItems = [
   { title: 'Expertise & savoir-faire', sub: "15 ans de métier, des techniques maîtrisées et un œil affûté pour sublimer chaque profil." },
 ]
 
-const galleryPhotos = [
-  { url: 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=700&h=460&q=80', alt: 'Intérieur barbershop' },
-  { url: 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=700&h=460&q=80', alt: 'Barber au travail' },
-  { url: 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=700&h=460&q=80', alt: 'Coupe précise' },
-  { url: 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=700&h=460&q=80', alt: 'Finition dégradé' },
-  { url: 'https://images.unsplash.com/photo-1622287162716-f311baa1a2b8?auto=format&fit=crop&w=700&h=460&q=80', alt: 'Soin barbe' },
-  { url: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=700&h=460&q=80', alt: 'Ambiance salon' },
+const GALLERY_DEFAULTS = [
+  { key: 'gallery.1', url: 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=700&h=460&q=80', alt: 'Intérieur barbershop' },
+  { key: 'gallery.2', url: 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=700&h=460&q=80', alt: 'Barber au travail' },
+  { key: 'gallery.3', url: 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=700&h=460&q=80', alt: 'Coupe précise' },
+  { key: 'gallery.4', url: 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=700&h=460&q=80', alt: 'Finition dégradé' },
+  { key: 'gallery.5', url: 'https://images.unsplash.com/photo-1622287162716-f311baa1a2b8?auto=format&fit=crop&w=700&h=460&q=80', alt: 'Soin barbe' },
+  { key: 'gallery.6', url: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=700&h=460&q=80', alt: 'Ambiance salon' },
 ]
 
 export default function LandingPage() {
+  const [galleryPhotos, setGalleryPhotos] = useState(GALLERY_DEFAULTS)
   const [contactStatus, setContactStatus] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle')
   const [mapAllowed, setMapAllowed] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
@@ -76,6 +77,17 @@ export default function LandingPage() {
       setContactStatus('err')
     }
   }
+
+  // Load custom gallery photos from CMS
+  useEffect(() => {
+    fetch('/api/site/photos')
+      .then(r => r.ok ? r.json() : null)
+      .then((d: { photos: Record<string, string> } | null) => {
+        if (!d?.photos) return
+        setGalleryPhotos(prev => prev.map(p => d.photos[p.key] ? { ...p, url: d.photos[p.key] } : p))
+      })
+      .catch(() => {})
+  }, [])
 
   // Scroll reveal
   useEffect(() => {
@@ -201,6 +213,50 @@ export default function LandingPage() {
               aria-label={photo.alt}
             />
           ))}
+        </div>
+      </section>
+
+      {/* ── SOCIAL CTA ── */}
+      <section className="lp-social-cta lp-section lp-section-center">
+        <p className="lp-eyebrow" data-reveal>Réseaux sociaux</p>
+        <h2 className="lp-h2" data-reveal data-delay="1">Suivez nos réalisations</h2>
+        <div className="lp-section-div" data-reveal data-delay="2" />
+        <p className="lp-social-cta-sub" data-reveal data-delay="2">
+          Coupes, transformations, coulisses du salon — le meilleur de PHENO&amp;CO au quotidien.
+        </p>
+        <div className="lp-social-cards" data-reveal="rise" data-delay="3">
+          <a
+            href="https://www.instagram.com/pheno_barber/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="lp-social-card lp-social-card--insta"
+            aria-label="Suivre PHENO&CO sur Instagram"
+          >
+            <svg className="lp-social-card-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.16c3.2 0 3.58.02 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.64.07-4.85.07s-3.58-.01-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92-.06-1.27-.07-1.64-.07-4.85s.01-3.58.07-4.85c.15-3.23 1.66-4.77 4.92-4.92C8.42 2.18 8.8 2.16 12 2.16Zm0 3.68A6.16 6.16 0 1 0 12 18.16 6.16 6.16 0 0 0 12 5.84Zm0 10.16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.41-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88Z" />
+            </svg>
+            <div className="lp-social-card-text">
+              <span className="lp-social-card-platform">Instagram</span>
+              <span className="lp-social-card-handle">@pheno_barber</span>
+            </div>
+            <span className="lp-social-card-arrow">→</span>
+          </a>
+          <a
+            href="https://www.tiktok.com/@pheno_barber"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="lp-social-card lp-social-card--tiktok"
+            aria-label="Suivre PHENO&CO sur TikTok"
+          >
+            <svg className="lp-social-card-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 1 1-2.88-3.28c.28 0 .54.04.79.1V9.01a6.32 6.32 0 0 0-.79-.05 6.34 6.34 0 1 0 6.33 6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.78c-.35 0-.68-.03-1.01-.09Z" />
+            </svg>
+            <div className="lp-social-card-text">
+              <span className="lp-social-card-platform">TikTok</span>
+              <span className="lp-social-card-handle">@pheno_barber</span>
+            </div>
+            <span className="lp-social-card-arrow">→</span>
+          </a>
         </div>
       </section>
 

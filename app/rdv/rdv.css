@@ -18,8 +18,7 @@
 
 /* ── WRAP ── */
 .rdv-wrap {
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100dvh;
   background: var(--rdv-bg);
   /* Motif diagonal discret rappelant les stries d'un salon */
   background-image:
@@ -35,7 +34,7 @@
   font-family: var(--rdv-sans, 'Poppins', sans-serif);
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 .rdv-hair-group { margin-top: 1.5rem; }
@@ -229,20 +228,36 @@
 
 /* ── MAIN ── */
 .rdv-main {
-  flex: 1;
   max-width: 480px;
   width: 100%;
   margin: 0 auto;
-  padding: .75rem 1rem 9rem;
+  padding: .75rem 1rem 1.25rem;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Wider main for steps with grids */
 .rdv-main-wide {
-  flex: 1;
-  max-width: 680px;
+  max-width: 760px;
   width: 100%;
   margin: 0 auto;
-  padding: .75rem 1rem 9rem;
+  padding: .75rem 1rem 1.25rem;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Card fills the scrollable area — eliminates the visible patterned gap */
+.rdv-main > .rdv-card,
+.rdv-main-wide > .rdv-card {
+  flex: 1;
 }
 
 /* ── 2-COL GRID ── */
@@ -426,7 +441,7 @@
 
 /* sticky wider */
 .rdv-sticky-wide .rdv-sticky-in {
-  max-width: 680px;
+  max-width: 760px;
 }
 
 /* ── CARD ── */
@@ -674,6 +689,87 @@
   line-height: 1.55;
 }
 
+/* ── GROUP PERSONS ── */
+.rdv-group-banner {
+  background: rgba(201,168,76,.1);
+  border: 1px solid rgba(201,168,76,.3);
+  border-radius: 8px;
+  padding: .5rem .85rem;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--rdv-yellow);
+  margin-bottom: 1rem;
+  letter-spacing: .02em;
+}
+.rdv-group-list {
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
+.rdv-group-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .55rem .8rem;
+  background: rgba(201,168,76,.07);
+  border: 1px solid rgba(201,168,76,.2);
+  border-radius: 9px;
+}
+.rdv-group-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: .08rem;
+}
+.rdv-group-item-label {
+  font-size: .68rem;
+  font-weight: 700;
+  color: var(--rdv-yellow);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.rdv-group-item-svc { font-size: .8rem; color: var(--rdv-text); }
+.rdv-group-item-right { display: flex; align-items: center; gap: .5rem; }
+.rdv-group-item-price { font-size: .78rem; font-weight: 600; color: var(--rdv-text); opacity: .7; }
+.rdv-group-item-remove {
+  width: 1.5rem; height: 1.5rem;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(0,0,0,.12);
+  background: transparent;
+  color: rgba(26,24,16,.4);
+  font-size: .68rem;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  flex: 0 0 1.5rem;
+}
+.rdv-group-item-remove:hover { background: rgba(200,60,60,.1); color: rgba(200,60,60,.8); border-color: rgba(200,60,60,.3); }
+.rdv-group-current-label {
+  font-size: .7rem;
+  font-weight: 700;
+  color: rgba(26,24,16,.45);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  padding: .25rem .4rem;
+}
+.rdv-btn-addperson {
+  width: 100%;
+  padding: .62rem;
+  border-radius: 10px;
+  border: 1.5px dashed rgba(201,168,76,.4);
+  background: transparent;
+  color: var(--rdv-yellow);
+  font-family: var(--rdv-sans);
+  font-size: .84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+  margin-bottom: .55rem;
+  letter-spacing: .02em;
+}
+.rdv-btn-addperson:hover { background: rgba(201,168,76,.08); border-color: rgba(201,168,76,.7); }
+
 /* ── CALENDAR ── */
 .rdv-cal-nav {
   display: flex;
@@ -721,16 +817,52 @@
   border-radius: 7px;
   font-size: .82rem;
   border: 1px solid transparent;
-  color: rgba(26,24,16,.28);
+  position: relative;
 }
+/* Invisible padding cells */
+.rdv-cd.empty { visibility: hidden; pointer-events: none; }
+/* Unavailable base — faint for recurring off days (weekends etc.) */
+.rdv-cd.off {
+  color: rgba(26,24,16,.22);
+  opacity: .32;
+  cursor: default;
+  pointer-events: none;
+}
+/* Past days — slightly more visible, still grey */
+.rdv-cd.off.cpast {
+  color: rgba(26,24,16,.38);
+  opacity: .5;
+}
+/* Closed exception/holiday — red tint + dot indicator */
+.rdv-cd.off.cexcep {
+  color: rgba(180,55,55,.55);
+  opacity: .68;
+}
+.rdv-cd.off.cexcep::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: rgba(200,60,60,.55);
+}
+/* Available */
 .rdv-cd.avail {
   color: var(--rdv-text);
   cursor: pointer;
   transition: all .15s;
 }
 .rdv-cd.avail:hover { border-color: var(--rdv-yellow); background: rgba(201,168,76,.08); }
-.rdv-cd.csel { background: var(--rdv-yellow); color: #fff; font-weight: 700; }
-.rdv-cd.off { opacity: .18; }
+/* Today */
+.rdv-cd.avail.ctoday {
+  font-weight: 700;
+  border-color: rgba(201,168,76,.4);
+  background: rgba(201,168,76,.07);
+}
+/* Selected */
+.rdv-cd.csel { background: var(--rdv-yellow); color: #fff; font-weight: 700; border-color: var(--rdv-yellow); }
 
 /* ── SLOTS ── */
 .rdv-slots-grid {
@@ -898,8 +1030,7 @@
 
 /* ── STICKY NAV ── */
 .rdv-sticky {
-  position: fixed;
-  bottom: 0; left: 0; right: 0;
+  flex-shrink: 0;
   background: linear-gradient(to top, rgba(245,243,239,.95) 65%, transparent);
   padding: .75rem;
   z-index: 100;
@@ -984,7 +1115,7 @@
 }
 
 @media (max-width: 380px) {
-  .rdv-main, .rdv-main-wide { padding: .5rem .65rem 9rem; }
+  .rdv-main, .rdv-main-wide { padding: .5rem .65rem 1.25rem; }
   .rdv-cat-img { height: 120px; }
   .rdv-cat-grid { gap: .4rem; }
   .rdv-cat-card { padding: 0 .25rem .75rem; }
@@ -1158,7 +1289,10 @@
 }
 
 .rdv-main,
-.rdv-main-wide { padding: .6rem .85rem 7.5rem; }
+.rdv-main-wide {
+  flex: 1;
+  padding: .6rem .85rem 1rem;
+}
 .rdv-card {
   margin-top: 0;
   padding: .85rem 1rem;
@@ -1249,21 +1383,11 @@
   cursor: pointer;
 }
 
-/* Navigation basse flottante */
+/* Navigation basse — flux naturel dans le layout app-shell (rdv-main scrolle, sticky reste en bas) */
 .rdv-sticky {
   padding: .65rem max(.65rem, env(safe-area-inset-right)) max(.65rem, env(safe-area-inset-bottom)) max(.65rem, env(safe-area-inset-left));
-  background: transparent;
-  pointer-events: none;
-}
-.rdv-sticky::before {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 145%;
-  background: linear-gradient(to top, rgba(245,243,239,.96), rgba(245,243,239,.65) 52%, transparent);
-  pointer-events: none;
+  background: linear-gradient(to top, rgba(245,243,239,1) 70%, rgba(245,243,239,0));
+  z-index: 100;
 }
 .rdv-sticky-in {
   position: relative;
@@ -1342,7 +1466,7 @@
   .rdv-booking-header .rdv-top-brand { font-size: .84rem; }
   .rdv-booking-header .rdv-si { padding-inline: .72rem; }
   .rdv-main,
-  .rdv-main-wide { padding: .5rem .58rem 7.25rem; }
+  .rdv-main-wide { padding: .5rem .58rem 1rem; }
   .rdv-card { padding: .75rem .78rem; }
   .rdv-card-sub { font-size: .72rem; }
   .rdv-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1378,11 +1502,24 @@
 }
 
 @media (min-width: 768px) {
-  .rdv-cat-grid {
-    max-width: 480px;
-    margin-left: auto;
-    margin-right: auto;
-  }
+  .rdv-cat-img { height: 220px; }
+  .rdv-cat-grid { gap: 1.1rem; }
+}
+
+/* ── TAG FACULTATIF ── */
+.rdv-optional-tag {
+  display: inline-block;
+  padding: .1rem .42rem;
+  border-radius: 999px;
+  background: rgba(201,168,76,.1);
+  border: 1px solid rgba(201,168,76,.28);
+  color: #9a7430;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  line-height: 1.4;
 }
 
 /* ── ÉTAPE LONGUEUR (step 4) ── */
@@ -1490,3 +1627,127 @@
   .rdv-prog { top: 62px; }
   .rdv-top { top: 64px; }
 }
+
+/* ── MODAL AJOUTER UNE PERSONNE ── */
+.rdv-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 1rem;
+}
+.rdv-modal {
+  background: #0D1A2C;
+  border: 1.5px solid rgba(201,168,76,.22);
+  border-radius: 18px;
+  width: 100%;
+  max-width: 540px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.55);
+  overflow: hidden;
+  animation: rdvModalIn .18s ease;
+}
+@keyframes rdvModalIn {
+  from { opacity: 0; transform: translateY(12px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+.rdv-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.4rem .9rem;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+.rdv-modal-title {
+  font-family: var(--rdv-sans);
+  font-weight: 700;
+  font-size: 1rem;
+  color: #fff;
+  letter-spacing: .02em;
+}
+.rdv-modal-close {
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,.4);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: .2rem .45rem;
+  border-radius: 7px;
+  line-height: 1;
+  transition: color .15s, background .15s;
+}
+.rdv-modal-close:hover { color: #fff; background: rgba(255,255,255,.07); }
+.rdv-modal-body { padding: 1.1rem 1.4rem; }
+.rdv-modal-desc {
+  font-size: .81rem;
+  color: rgba(255,255,255,.46);
+  margin: 0 0 .9rem;
+  line-height: 1.5;
+}
+.rdv-modal-search-wrap { position: relative; }
+.rdv-modal-search {
+  width: 100%;
+  background: rgba(255,255,255,.06);
+  border: 1.5px solid rgba(201,168,76,.22);
+  border-radius: 10px;
+  color: #fff;
+  padding: .62rem .95rem;
+  font-size: .93rem;
+  outline: none;
+  transition: border-color .15s;
+  box-sizing: border-box;
+}
+.rdv-modal-search:focus { border-color: rgba(201,168,76,.55); }
+.rdv-modal-search::placeholder { color: rgba(255,255,255,.28); }
+.rdv-modal-searching {
+  position: absolute;
+  right: .75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(201,168,76,.7);
+  font-size: .78rem;
+}
+.rdv-modal-results {
+  margin-top: .5rem;
+  display: flex;
+  flex-direction: column;
+  gap: .28rem;
+  max-height: 190px;
+  overflow-y: auto;
+}
+.rdv-modal-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 9px;
+  padding: .52rem .8rem;
+  cursor: pointer;
+  text-align: left;
+  gap: .12rem;
+  transition: background .15s, border-color .15s;
+}
+.rdv-modal-result:hover {
+  background: rgba(201,168,76,.08);
+  border-color: rgba(201,168,76,.3);
+}
+.rdv-modal-result-name { font-weight: 600; color: #fff; font-size: .87rem; }
+.rdv-modal-result-svc { font-size: .74rem; color: rgba(255,255,255,.42); }
+.rdv-modal-noresult {
+  margin-top: .55rem;
+  font-size: .79rem;
+  color: rgba(255,255,255,.32);
+  text-align: center;
+  padding: .4rem 0;
+}
+.rdv-modal-foot {
+  padding: .7rem 1.4rem 1.1rem;
+  display: flex;
+  gap: .65rem;
+  border-top: 1px solid rgba(255,255,255,.07);
+}
+.rdv-modal-foot .rdv-btn-back,
+.rdv-modal-foot .rdv-btn-next { flex: 1; }

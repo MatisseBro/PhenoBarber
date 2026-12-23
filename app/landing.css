@@ -388,6 +388,74 @@
 .lp-gallery-photo:hover::after { opacity: 1; }
 
 /* ────────────────────────────────
+   SOCIAL CTA
+──────────────────────────────── */
+.lp-social-cta { text-align: center; }
+.lp-social-cta-sub {
+  font-size: .88rem;
+  color: var(--lp-muted);
+  line-height: 1.65;
+  max-width: 480px;
+  margin: 0 auto 2.2rem;
+}
+.lp-social-cards {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.lp-social-card {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  padding: 1rem 1.6rem 1rem 1.2rem;
+  border-radius: 14px;
+  border: 1.5px solid rgba(201,168,76,.18);
+  background: rgba(201,168,76,.04);
+  text-decoration: none;
+  transition: border-color .2s, background .2s, transform .2s, box-shadow .2s;
+  min-width: 220px;
+}
+.lp-social-card:hover {
+  border-color: rgba(201,168,76,.5);
+  background: rgba(201,168,76,.08);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.08);
+}
+.lp-social-card-icon {
+  width: 32px; height: 32px;
+  flex-shrink: 0;
+  fill: var(--lp-gold);
+  opacity: .85;
+}
+.lp-social-card-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .15rem;
+}
+.lp-social-card-platform {
+  font-family: var(--lp-display);
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--lp-text);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.lp-social-card-handle {
+  font-size: .78rem;
+  color: var(--lp-muted);
+}
+.lp-social-card-arrow {
+  margin-left: auto;
+  font-size: .88rem;
+  color: var(--lp-gold);
+  opacity: .7;
+  transition: transform .2s;
+}
+.lp-social-card:hover .lp-social-card-arrow { transform: translateX(3px); }
+
+/* ────────────────────────────────
    CTA
 ──────────────────────────────── */
 .lp-cta { text-align: center; }

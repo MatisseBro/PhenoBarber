@@ -24,18 +24,27 @@ export function buildRdvCalendarDays(input: {
   const days: CalendarDay[] = []
 
   for (let empty = 0; empty < offset; empty += 1) {
-    days.push({ n: 0, cls: 'rdv-cd off', ds: '' })
+    days.push({ n: 0, cls: 'rdv-cd empty', ds: '' })
   }
   for (let day = 1; day <= daysInMonth; day += 1) {
     const current = new Date(input.year, input.month, day)
     const date = `${input.year}-${pad(input.month + 1)}-${pad(day)}`
-    const unavailable = current < today
-      || !input.openDays.includes(current.getDay())
-      || input.closedDates.includes(date)
+    const isPast      = current < today
+    const isClosedDay = !input.openDays.includes(current.getDay())
+    const isException = input.closedDates.includes(date)
+    const isToday     = current.getTime() === today.getTime()
+    const unavailable = isPast || isClosedDay || isException
     let cls = 'rdv-cd'
-    if (unavailable) cls += ' off'
-    else if (input.selectedDate === date) cls += ' csel'
-    else cls += ' avail'
+    if (unavailable) {
+      cls += ' off'
+      if (isPast)        cls += ' cpast'
+      else if (isException) cls += ' cexcep'
+    } else if (input.selectedDate === date) {
+      cls += ' csel'
+    } else {
+      cls += ' avail'
+      if (isToday) cls += ' ctoday'
+    }
     days.push({ n: day, cls, ds: date })
   }
   return days
